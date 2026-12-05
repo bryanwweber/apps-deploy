@@ -1,4 +1,4 @@
-name: Deploy apps via Tailscale SSH
+name: Publish images and deploy apps
 
 on:
   push:
@@ -6,61 +6,49 @@ on:
       - main
     paths:
       - "versions.sh"
-  workflow_call:
-    secrets:
-      TS_OAUTH_CLIENT_ID:
-        required: true
-      TS_AUDIENCE:
-        required: true
-      HETZNER_KNOWN_HOST:
-        required: true
-      PUBLIC_CLIENT_IP:
-        required: true
-      OP_SERVICE_ACCOUNT_TOKEN:
-        required: true
+      - "docker-bake.hcl"
+      - "caddy/Dockerfile"
+      - "caddy/conf/Caddyfile"
+      - "calibre/Dockerfile"
+      - ".github/workflows/build-caddy.yaml"
+      - ".github/workflows/build-calibre.yaml"
+      - ".github/workflows/build-image.yaml"
   workflow_dispatch:
 
 permissions: {}
 
+concurrency:
+  group: publish-and-deploy-apps
+
 jobs:
-  deploy:
-    name: Deploy via Tailscale
-    runs-on: ubuntu-latest
-    environment: deploy
+  publish-caddy:
+    if: github.event_name == 'push'
     permissions:
-      # Needed for the OIDC token used by the Tailscale action
+      contents: read
+      packages: write
+      attestations: write
+    uses: $/.github/workflows/build-caddy.yaml
+  publish-calibre:
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+    uses: $/.github/workflows/build-calibre.yaml
+  deploy:
+    if: >-
+      ${{ !cancelled() && (github.event_name == 'workflow_dispatch' ||
+        (needs.publish-caddy.result == 'success' && needs.publish-calibre.result == 'success')) }}
+    needs:
+      - publish-caddy
+      - publish-calibre
+    permissions:
       id-token: write
       contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up ssh dir
-        run: |
-          mkdir -p ~/.ssh/
-          echo "${HETZNER_KNOWN_HOST}" >> ~/.ssh/known_hosts
-          chmod 0600 ~/.ssh/known_hosts
-        env:
-          HETZNER_KNOWN_HOST: ${{ secrets.HETZNER_KNOWN_HOST }}
-      - name: Tailscale
-        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          audience: ${{ secrets.TS_AUDIENCE }}
-          tags: tag:github-actions
-          ping: ${{ vars.HETZNER_HOST }}
-      - name: Install op
-        uses: 1Password/install-cli-action@1a3160d5e9de1ae0803eaa08a88746f5ae3daa50 # v4.1.0
-      - name: Pull and restart the containers
-        run: |
-          source versions.sh
-          op run --env-file .env.tpl -- docker compose down
-          op run --env-file .env.tpl -- docker compose pull --quiet
-          op run --env-file .env.tpl -- docker compose up --detach --wait --wait-timeout 30
-        env:
-          HETZNER_USER: ${{ vars.HETZNER_USER }}
-          HETZNER_HOST: ${{ vars.HETZNER_HOST }}
-          DOCKER_HOST: ssh://${{ vars.HETZNER_USER }}@${{ vars.HETZNER_HOST }}
-          PUBLIC_CLIENT_IP: ${{ secrets.PUBLIC_CLIENT_IP }}
-          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+    uses: $/.github/workflows/deploy-compose.yaml
+    secrets:
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
+      HETZNER_KNOWN_HOST: ${{ secrets.HETZNER_KNOWN_HOST }}
+      PUBLIC_CLIENT_IP: ${{ secrets.PUBLIC_CLIENT_IP }}
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
