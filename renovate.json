@@ -53,7 +53,7 @@
       "dependencyDashboardApproval": true
     },
     {
-      "matchPackageNames": ["bryanwweber/kosyncserver"],
+      "matchPackageNames": ["ghcr.io/bryanwweber/kosyncserver"],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     },
     {
