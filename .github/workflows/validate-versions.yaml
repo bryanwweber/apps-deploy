@@ -1,0 +1,42 @@
+name: Validate Compose and Bake versions
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "versions.sh"
+      - "docker-bake.hcl"
+      - "docker-compose.yml"
+      - "*/docker-compose.yml"
+      - ".github/scripts/check-versions.sh"
+      - ".github/workflows/validate-versions.yaml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-versions:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out the base revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
+      - name: Check resolved versions and compare images
+        shell: bash
+        run: |
+          check_versions="$PWD/.github/scripts/check-versions.sh"
+          (cd base && bash "$check_versions") > "$RUNNER_TEMP/compose-images-base"
+          bash "$check_versions" > "$RUNNER_TEMP/compose-images-pr"
+          cat "$RUNNER_TEMP/compose-images-pr"
+          diff -u --label base --label pull-request \
+            "$RUNNER_TEMP/compose-images-base" "$RUNNER_TEMP/compose-images-pr" || [[ $? -eq 1 ]]
