@@ -7,7 +7,6 @@ done < <(/usr/bin/docker buildx bake --progress quiet --file docker-bake.hcl --p
     | jq -r '.target[] | .args | to_entries[] | "\(.key)|\(.value)"')
 # renovate: datasource=github-releases depName=atuinsh/atuin
 export ATUIN_VERSION=18.22.0
-# renovate: datasource=github-releases depName=karakeep-app/karakeep
 export KARAKEEP_VERSION=0.31.0
 # renovate: datasource=docker depName=ghcr.io/bryanwweber/kosyncserver
 export KOSYNCSERVER_VERSION=1.2.1

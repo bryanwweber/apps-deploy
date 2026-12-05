@@ -93,7 +93,7 @@ This checkout contains both [`versions.sh`](versions.sh) and [`docker-bake.hcl`]
 | Pin | Current value | Renovate source and verification |
 | --- | --- | --- |
 | Atuin | `18.22.0` | [GitHub Releases](https://github.com/atuinsh/atuin/releases). Release `v18.26.0` corresponds to the GHCR tag `18.26.0`. |
-| Karakeep | `0.31.0` | [GitHub Releases](https://github.com/karakeep-app/karakeep/releases). Release `v0.35.0` corresponds to the GHCR tag `0.35.0`. Review the upstream authentication migration before upgrading. |
+| Karakeep | `0.31.0` | Manually managed. Its Compose configuration is retained in the opt-in `karakeep` profile. Production deployment leaves that profile disabled. |
 | KOSync Server | `1.2.1` | GHCR. The [publishing workflow](https://github.com/bryanwweber/kosyncserver/blob/v1.2.1/.github/workflows/build.yml) publishes from `v*` Git tags. GHCR has a bare `1.2.1` image for `linux/amd64`. Only bare three-component tags are eligible. |
 | Readeck | `0.23.4` | [Codeberg Releases](https://codeberg.org/readeck/readeck/releases). The bare release and registry tags both use `0.23.6`. |
 | Tailscale | `v1.104.7` | [GitHub Releases](https://github.com/tailscale/tailscale/releases). Both the release and the GHCR image use `v1.106.4`. Stable tags retain the prefix. |
@@ -115,7 +115,7 @@ This checkout contains both [`versions.sh`](versions.sh) and [`docker-bake.hcl`]
 
 - [x] Run the strict validator from the root with Renovate 45.15.3. [Configuration validation](https://docs.renovatebot.com/config-validation/)
 - [x] Run Renovate 45.15.3 with full dry-run and debug logging against `bryanwweber/apps-deploy`, supplying the candidate configuration and selecting `renovate-rollout` as the base branch. [Dry runs](https://docs.renovatebot.com/self-hosted-configuration/#dryrun)
-- [x] Compare the 11 extracted dependencies with the inventory and inspect the proposed diffs. Renovate changed only version values, kept the Tailscale `v`, and waited for Dashboard approval before proposing PostgreSQL 19.
+- [x] Compare the 10 annotated dependencies with the inventory and inspect the proposed diffs. The unannotated Karakeep pin is outside Renovate's scope. Renovate changed only version values, kept the Tailscale `v`, and waited for Dashboard approval before proposing PostgreSQL 19.
 - [x] Verify in a disposable checkout that changing the Caddy and Calibre defaults updates both the Bake target and the resolved Compose image through `versions.sh`.
 
 ### 4. Check version updates in pull requests

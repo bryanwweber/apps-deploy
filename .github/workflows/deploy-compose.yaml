@@ -56,6 +56,7 @@ jobs:
           op run --env-file .env.tpl -- docker compose down
           op run --env-file .env.tpl -- docker compose up --detach --wait --wait-timeout 30
         env:
+          COMPOSE_PROFILES: ""
           HETZNER_USER: ${{ vars.HETZNER_USER }}
           HETZNER_HOST: ${{ vars.HETZNER_HOST }}
           DOCKER_HOST: ssh://${{ vars.HETZNER_USER }}@${{ vars.HETZNER_HOST }}

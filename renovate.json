@@ -31,7 +31,6 @@
     {
       "matchPackageNames": [
         "atuinsh/atuin",
-        "karakeep-app/karakeep",
         "caddyserver/caddy",
         "caddy-dns/namecheap",
         "kovidgoyal/calibre",
