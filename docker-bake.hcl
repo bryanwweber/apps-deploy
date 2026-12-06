@@ -21,7 +21,7 @@ variable "CALIBRE_VERSION" {
 
 variable "UBUNTU_VERSION" {
   # renovate: datasource=docker depName=ubuntu
-  default = "resolute-20261105.1"
+  default = "resolute-20261123"
 }
 
 target "caddy" {
