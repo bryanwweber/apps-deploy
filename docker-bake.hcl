@@ -5,18 +5,22 @@ group "default" {
 target "docker-metadata-action" {}
 
 variable "CADDY_VERSION" {
+  # renovate: datasource=github-releases depName=caddyserver/caddy
   default = "2.11.9"
 }
 
 variable "CADDY_DNS_NAMECHEAP_VERSION" {
+  # renovate: datasource=github-tags depName=caddy-dns/namecheap
   default = "1.0.0"
 }
 
 variable "CALIBRE_VERSION" {
+  # renovate: datasource=github-releases depName=kovidgoyal/calibre
   default = "9.19.0"
 }
 
 variable "UBUNTU_VERSION" {
+  # renovate: datasource=docker depName=ubuntu
   default = "resolute-20261105.1"
 }
 

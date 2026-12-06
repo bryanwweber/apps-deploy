@@ -1,0 +1,63 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": ["custom.regex"],
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "automerge": false,
+  "ignoreUnstable": true,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^versions\\.sh$/"],
+      "matchStrings": [
+        "(?m)^[ \\t]*# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)[ \\t]*\\r?\\n[ \\t]*export[ \\t]+[A-Za-z_][A-Za-z0-9_]*=(?<currentValue>[^\\s#]+)"
+      ]
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^docker-bake\\.hcl$/"],
+      "matchStrings": [
+        "(?m)^[ \\t]*# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)[ \\t]*\\r?\\n[ \\t]*default[ \\t]*=[ \\t]*\"(?<currentValue>[^\"\\r\\n]+)\""
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "matchDatasources": ["forgejo-releases"],
+      "matchPackageNames": ["readeck/readeck", "forgejo/forgejo"],
+      "registryUrls": ["https://codeberg.org"]
+    },
+    {
+      "matchPackageNames": [
+        "atuinsh/atuin",
+        "caddyserver/caddy",
+        "caddy-dns/namecheap",
+        "kovidgoyal/calibre",
+        "forgejo/forgejo"
+      ],
+      "extractVersion": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "matchPackageNames": ["tailscale/tailscale"],
+      "allowedVersions": "/^v\\d+\\.\\d+\\.\\d+$/"
+    },
+    {
+      "matchPackageNames": ["postgres"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)$"
+    },
+    {
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchPackageNames": ["ghcr.io/bryanwweber/kosyncserver"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "matchPackageNames": ["ubuntu"],
+      "versioning": "regex:^resolute-(?<patch>\\d{8})(?:\\.(?<build>\\d+))?$"
+    }
+  ]
+}
