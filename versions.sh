@@ -13,7 +13,7 @@ export KOSYNCSERVER_VERSION=1.2.1
 # renovate: datasource=forgejo-releases depName=readeck/readeck
 export READECK_VERSION=0.23.4
 # renovate: datasource=github-releases depName=tailscale/tailscale
-export TAILSCALE_VERSION=v1.104.7
+export TAILSCALE_VERSION=v1.106.4
 # renovate: datasource=docker depName=postgres
 export POSTGRES_VERSION=18.3
 # renovate: datasource=forgejo-releases depName=forgejo/forgejo
