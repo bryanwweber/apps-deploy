@@ -11,7 +11,7 @@ export KARAKEEP_VERSION=0.31.0
 # renovate: datasource=docker depName=ghcr.io/bryanwweber/kosyncserver
 export KOSYNCSERVER_VERSION=1.2.1
 # renovate: datasource=forgejo-releases depName=readeck/readeck
-export READECK_VERSION=0.23.4
+export READECK_VERSION=0.23.6
 # renovate: datasource=github-releases depName=tailscale/tailscale
 export TAILSCALE_VERSION=v1.104.7
 # renovate: datasource=docker depName=postgres
