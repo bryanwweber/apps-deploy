@@ -5,6 +5,7 @@
     "enabled": true
   },
   "automerge": false,
+  "prCreation": "immediate",
   "ignoreUnstable": true,
   "customManagers": [
     {
@@ -23,6 +24,10 @@
     }
   ],
   "packageRules": [
+    {
+      "matchFileNames": ["versions.sh", "docker-bake.hcl"],
+      "groupName": "Application version pins"
+    },
     {
       "matchDatasources": ["forgejo-releases"],
       "matchPackageNames": ["readeck/readeck", "forgejo/forgejo"],
@@ -47,8 +52,8 @@
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)$"
     },
     {
-      "matchPackageNames": ["postgres"],
       "matchUpdateTypes": ["major"],
+      "groupName": "Application major upgrades",
       "dependencyDashboardApproval": true
     },
     {
