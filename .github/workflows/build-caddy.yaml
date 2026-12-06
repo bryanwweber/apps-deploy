@@ -1,7 +1,15 @@
 name: Build and publish Caddy image
 
 on:
-  workflow_call:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-caddy.yaml"
+      - ".github/workflows/build-image.yaml"
+      - "caddy/Dockerfile"
+      - "caddy/conf/Caddyfile"
+      - "docker-bake.hcl"
   pull_request:
     branches:
       - main
@@ -16,17 +24,17 @@ on:
 permissions: {}
 
 concurrency:
-  group: build-caddy-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: "caddy"
+  cancel-in-progress: true
 
 jobs:
   get-versions:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.get-version.outputs.version }}
-      published: ${{ steps.get-version.outputs.published }}
+      tags: ${{ steps.get-tags.outputs.tags }}
     permissions:
-      contents: read
+      packages: read
     steps:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,20 +45,17 @@ jobs:
       - name: Get latest caddy version
         id: get-version
         run: |
-          bake=$(docker buildx bake --file docker-bake.hcl caddy --print)
-          version=$(jq -er '.target.caddy.args | .CADDY_VERSION + "-" + .CADDY_DNS_NAMECHEAP_VERSION' <<< "$bake")
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [[ "$EVENT_NAME" == push ]] && docker buildx imagetools inspect \
-            "ghcr.io/bryanwweber/caddy:$version" > /dev/null; then
-            echo 'published=true' >> "$GITHUB_OUTPUT"
-          fi
+          echo "version=$(docker buildx bake --file docker-bake.hcl caddy --print | jq -r '.target.caddy.args | .CADDY_VERSION + "-" + .CADDY_DNS_NAMECHEAP_VERSION')" >> $GITHUB_OUTPUT
+      - name: Get latest published caddy tag
+        id: get-tags
+        run: |
+          echo "tags=$(gh api -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" /user/packages/container/caddy/versions | jq -cr 'sort_by(-.id)[0].metadata.container.tags' || echo '[]')" >> $GITHUB_OUTPUT
         env:
-          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_TOKEN: ${{ github.token }}
 
   build-caddy:
-    if: ${{ needs.get-versions.outputs.published != 'true' }}
+    if: ${{ !contains(fromJson(needs.get-versions.outputs.tags), needs.get-versions.outputs.version) || github.event_name == 'workflow_dispatch' }}
     permissions:
-      contents: read
       packages: write
       attestations: write
     uses: $/.github/workflows/build-image.yaml
@@ -68,10 +73,10 @@ jobs:
     permissions:
       id-token: write
       contents: read
-    if: github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     needs:
       - build-caddy
-    uses: $/.github/workflows/deploy-compose.yaml
+    uses: $/.github/workflows/deploy.yaml
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
