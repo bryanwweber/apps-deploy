@@ -16,7 +16,7 @@ variable "CADDY_DNS_NAMECHEAP_VERSION" {
 
 variable "CALIBRE_VERSION" {
   # renovate: datasource=github-releases depName=kovidgoyal/calibre
-  default = "9.19.0"
+  default = "9.20.0"
 }
 
 variable "UBUNTU_VERSION" {
