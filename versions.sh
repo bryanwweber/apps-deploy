@@ -15,6 +15,6 @@ export READECK_VERSION=0.23.4
 # renovate: datasource=github-releases depName=tailscale/tailscale
 export TAILSCALE_VERSION=v1.104.7
 # renovate: datasource=docker depName=postgres
-export POSTGRES_VERSION=18.3
+export POSTGRES_VERSION=18.7
 # renovate: datasource=forgejo-releases depName=forgejo/forgejo
 export FORGEJO_VERSION=15.0.12
