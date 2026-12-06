@@ -6,24 +6,50 @@ on:
       - main
     paths:
       - "versions.sh"
-  workflow_call:
-    secrets:
-      TS_OAUTH_CLIENT_ID:
-        required: true
-      TS_AUDIENCE:
-        required: true
-      HETZNER_KNOWN_HOST:
-        required: true
-      PUBLIC_CLIENT_IP:
-        required: true
-      OP_SERVICE_ACCOUNT_TOKEN:
-        required: true
+      - ".github/workflows/build-caddy.yaml"
+      - ".github/workflows/build-calibre.yaml"
+      - ".github/workflows/build-image.yaml"
+      - "caddy/Dockerfile"
+      - "caddy/conf/Caddyfile"
+      - "calibre/Dockerfile"
+      - "docker-bake.hcl"
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Image to rebuild even if its tag exists
+        type: choice
+        options:
+          - none
+          - caddy
+          - calibre
 
 permissions: {}
 
+concurrency:
+  group: deploy-apps
+  cancel-in-progress: false
+
 jobs:
+  build-caddy:
+    uses: $/.github/workflows/build-caddy.yaml
+    permissions:
+      packages: write
+      attestations: write
+    with:
+      force: ${{ inputs.rebuild == 'caddy' }}
+
+  build-calibre:
+    uses: $/.github/workflows/build-calibre.yaml
+    permissions:
+      packages: write
+      attestations: write
+    with:
+      force: ${{ inputs.rebuild == 'calibre' }}
+
   deploy:
+    needs: [build-caddy, build-calibre]
+    # An existing image tag skips its build.
+    if: ${{ !failure() && !cancelled() }}
     name: Deploy via Tailscale
     runs-on: ubuntu-latest
     environment: deploy
@@ -55,8 +81,8 @@ jobs:
       - name: Pull and restart the containers
         run: |
           source versions.sh
-          op run --env-file .env.tpl -- docker compose down
           op run --env-file .env.tpl -- docker compose pull --quiet
+          op run --env-file .env.tpl -- docker compose down
           op run --env-file .env.tpl -- docker compose up --detach --wait --wait-timeout 30
         env:
           HETZNER_USER: ${{ vars.HETZNER_USER }}
