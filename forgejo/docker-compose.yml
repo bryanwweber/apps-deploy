@@ -21,6 +21,8 @@ services:
     restart: unless-stopped
   forgejo:
     image: codeberg.org/forgejo/forgejo:${FORGEJO_VERSION}
+    labels:
+      docker-volume-backup.stop-during-backup: apps-deploy
     environment:
       - USER_UID=1000
       - USER_GID=1000
@@ -43,6 +45,9 @@ services:
   forgejo-db:
     image: postgres:${POSTGRES_VERSION}
     restart: unless-stopped
+    stop_grace_period: 1m
+    labels:
+      docker-volume-backup.stop-during-backup: apps-deploy
     volumes:
       - "forgejo-postgres:/var/lib/postgresql/"
     network_mode: service:ts-forgejo

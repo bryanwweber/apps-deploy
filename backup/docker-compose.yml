@@ -1,0 +1,64 @@
+name: apps-deploy-backup
+
+services:
+  backup:
+    build: .
+    restart: unless-stopped
+    stop_grace_period: 1h
+    environment:
+      BACKUP_CRON_EXPRESSION: ${BACKUP_CRON_EXPRESSION:-0 3 * * *}
+      BACKUP_FILENAME: apps-deploy-%Y-%m-%dT%H-%M-%SZ.tar.gz
+      BACKUP_STOP_DURING_BACKUP_LABEL: apps-deploy
+      EXEC_LABEL: apps-deploy-rsync
+      AGE_PUBLIC_KEYS: ${BACKUP_AGE_PUBLIC_KEYS:-}
+      TZ: UTC
+      RSYNC_NET_HOST: ${RSYNC_NET_HOST:?Set RSYNC_NET_HOST in backup/.env}
+      RSYNC_NET_USER: ${RSYNC_NET_USER:?Set RSYNC_NET_USER in backup/.env}
+      RSYNC_NET_PATH: ${RSYNC_NET_PATH:?Set RSYNC_NET_PATH in backup/.env}
+    labels:
+      docker-volume-backup.exec-label: apps-deploy-rsync
+      docker-volume-backup.copy-post: /usr/local/bin/upload-backup
+    secrets:
+      - source: rsync_net_key
+        mode: 0400
+      - rsync_net_known_hosts
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - atuin_postgres:/backup/atuin_postgres:ro
+      - caddy_data:/backup/caddy_data:ro
+      - caddy_config:/backup/caddy_config:ro
+      - forgejo_postgres:/backup/forgejo_postgres:ro
+      - forgejo_data:/backup/forgejo_data:ro
+      - karakeep_meilisearch:/backup/karakeep_meilisearch:ro
+      - karakeep_data:/backup/karakeep_data:ro
+      - kosyncserver_data:/backup/kosyncserver_data:ro
+      - readeck_data:/backup/readeck_data:ro
+      - readeck_db:/backup/readeck_db:ro
+
+secrets:
+  rsync_net_key:
+    environment: RSYNC_NET_SSH_KEY
+  rsync_net_known_hosts:
+    environment: RSYNC_NET_KNOWN_HOSTS
+
+volumes:
+  atuin_postgres:
+    external: true
+  caddy_data:
+    external: true
+  caddy_config:
+    external: true
+  forgejo_postgres:
+    external: true
+  forgejo_data:
+    external: true
+  karakeep_meilisearch:
+    external: true
+  karakeep_data:
+    external: true
+  kosyncserver_data:
+    external: true
+  readeck_data:
+    external: true
+  readeck_db:
+    external: true

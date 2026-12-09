@@ -22,6 +22,8 @@ services:
   kosyncserver:
     image: ghcr.io/bryanwweber/kosyncserver:${KOSYNCSERVER_VERSION}
     restart: unless-stopped
+    labels:
+      docker-volume-backup.stop-during-backup: apps-deploy
     network_mode: service:ts-kosyncserver
     volumes:
       - kosyncserver-data:/data

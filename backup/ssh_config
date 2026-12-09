@@ -1,0 +1,11 @@
+Host *
+    BatchMode yes
+    IdentitiesOnly yes
+    IdentityAgent none
+    IdentityFile /run/secrets/rsync_net_key
+    StrictHostKeyChecking yes
+    UserKnownHostsFile /run/secrets/rsync_net_known_hosts
+    GlobalKnownHostsFile /dev/null
+    ConnectTimeout 15
+    ServerAliveInterval 30
+    ServerAliveCountMax 3

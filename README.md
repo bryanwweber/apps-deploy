@@ -102,3 +102,7 @@ For caddy and calibre, edit the version in `docker-bake.hcl`. For the other appl
 ## Starting Karakeep
 
 Karakeep is added to a profile so that it doesn't start by default. Use the `karakeep` profile argument to docker compose to start it.
+
+## Backing up Docker volumes
+
+See the [rsync.net backup setup](backup/README.md) for the backup Compose project, 1Password SSH key setup, and first backup and restore checks.
