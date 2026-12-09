@@ -44,7 +44,7 @@
       "extractVersion": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
     },
     {
-      "matchPackageNames": ["tailscale/tailscale"],
+      "matchPackageNames": ["offen/docker-volume-backup", "tailscale/tailscale"],
       "allowedVersions": "/^v\\d+\\.\\d+\\.\\d+$/"
     },
     {

@@ -9,6 +9,7 @@ on:
       - ".env.tpl"
       - "docker-compose.yml"
       - ".github/workflows/deploy.yaml"
+      - ".github/workflows/build-backup.yaml"
       - ".github/workflows/build-caddy.yaml"
       - ".github/workflows/build-calibre.yaml"
       - ".github/workflows/build-image.yaml"
@@ -24,6 +25,7 @@ on:
         type: choice
         options:
           - none
+          - backup
           - caddy
           - calibre
 
@@ -34,6 +36,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build-backup:
+    uses: $/.github/workflows/build-backup.yaml
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+    with:
+      force: ${{ inputs.rebuild == 'backup' }}
+
   build-caddy:
     uses: $/.github/workflows/build-caddy.yaml
     permissions:
@@ -51,7 +62,7 @@ jobs:
       force: ${{ inputs.rebuild == 'calibre' }}
 
   deploy:
-    needs: [build-caddy, build-calibre]
+    needs: [build-backup, build-caddy, build-calibre]
     # An existing image tag skips its build.
     if: ${{ !failure() && !cancelled() }}
     name: Deploy via Tailscale
@@ -61,6 +72,7 @@ jobs:
       # Needed for the OIDC token used by the Tailscale action
       id-token: write
       contents: read
+      packages: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,13 +94,18 @@ jobs:
           ping: ${{ vars.HETZNER_HOST }}
       - name: Install op
         uses: 1Password/install-cli-action@1a3160d5e9de1ae0803eaa08a88746f5ae3daa50 # v4.1.0
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Deploy the Compose project
         run: |
           source versions.sh
           op run --env-file .env.tpl -- bash -euo pipefail -c '
             : "${RSYNC_NET_KNOWN_HOSTS:?Set the RSYNC_NET_KNOWN_HOSTS GitHub deploy environment secret}"
-            docker compose pull --quiet --ignore-buildable
-            docker compose build backup
+            docker compose pull --quiet
 
             backup_key=$(op read "op://App Deployment/Rsync.net Backup SSH Key/private key?ssh-format=openssh")
             : "${backup_key:?1Password returned an empty SSH key}"
@@ -98,7 +115,7 @@ jobs:
             # Let any scheduled backup finish before stopping the apps.
             docker compose stop backup
             docker compose down
-            RSYNC_NET_SSH_KEY="$backup_key" docker compose up --detach --no-build --wait --wait-timeout 30
+            RSYNC_NET_SSH_KEY="$backup_key" docker compose up --detach --wait --wait-timeout 30
           '
         env:
           HETZNER_USER: ${{ vars.HETZNER_USER }}

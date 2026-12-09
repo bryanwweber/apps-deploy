@@ -1,6 +1,6 @@
 services:
   backup:
-    build: .
+    image: ghcr.io/bryanwweber/apps-deploy-backup:${DOCKER_VOLUME_BACKUP_VERSION}
     restart: unless-stopped
     stop_grace_period: 1h
     environment:

@@ -10,7 +10,7 @@ Additionally, zizmor is used to monitor the workflows for security.
 
 ## Updating an application version
 
-For caddy and calibre, edit the version in `docker-bake.hcl`. For the other applications, edit the `versions.sh`. When the commit is pushed to `main`, GitHub Actions will automatically update the containers on the host.
+For the backup image, Caddy, and Calibre, edit the version in `docker-bake.hcl`. For the other applications, edit `versions.sh`. When the commit is pushed to `main`, GitHub Actions will automatically update the containers on the host.
 
 ## Setting up a new host
 

@@ -22,9 +22,11 @@ Each run uploads a timestamped archive. Archives accumulate in the destination u
    ssh your-account@your-server.rsync.net mkdir -p backups/apps-deploy
    ```
 
-5. Run **Deploy apps via Tailscale SSH** in GitHub Actions. The workflow builds the backup image, stops the backup scheduler before taking down the app containers, and starts the full Compose project. Create the external volumes during host setup, including the Karakeep volumes when its profile is off.
+5. Run **Deploy apps via Tailscale SSH** in GitHub Actions. The backup build job publishes the versioned image to GitHub Container Registry. The deployment job pulls that image, stops the backup scheduler before taking down the app containers, and starts the full Compose project. Create the external volumes during host setup, including the Karakeep volumes when its profile is off.
 
 GitHub Actions resolves the account settings through 1Password and passes the private key and host pin into the backup container as Compose secret files. The container uses these files for scheduled runs. After rotating the key or updating the host pin, run the workflow again.
+
+Renovate tracks the upstream Docker image tag in [Docker Bake](../docker-bake.hcl). To rebuild after changing the image files while keeping the same upstream version, run the deploy workflow with `rebuild` set to `backup`.
 
 ## Verify the first backup
 

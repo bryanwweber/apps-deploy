@@ -1,4 +1,5 @@
-FROM offen/docker-volume-backup:v2.51.0
+ARG DOCKER_VOLUME_BACKUP_VERSION
+FROM offen/docker-volume-backup:${DOCKER_VOLUME_BACKUP_VERSION}
 
 RUN apk add --no-cache openssh-client-default rsync
 

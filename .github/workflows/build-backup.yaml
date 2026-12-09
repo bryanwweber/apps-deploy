@@ -1,0 +1,79 @@
+name: Build and publish backup image
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-backup.yaml"
+      - ".github/workflows/build-image.yaml"
+      - "backup/.dockerignore"
+      - "backup/Dockerfile"
+      - "backup/ssh_config"
+      - "backup/upload-backup.sh"
+      - "docker-bake.hcl"
+  workflow_call:
+    inputs:
+      force:
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: backup-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  get-version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      published: ${{ steps.registry.outputs.published }}
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
+      - name: Read the backup image version
+        id: version
+        run: |
+          version=$(docker buildx bake --file docker-bake.hcl backup --print | jq -er '.target.backup.args.DOCKER_VOLUME_BACKUP_VERSION')
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request' && !inputs.force
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check for the versioned image
+        if: github.event_name != 'pull_request' && !inputs.force
+        id: registry
+        run: |
+          if docker buildx imagetools inspect "ghcr.io/bryanwweber/apps-deploy-backup:${VERSION}" >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+
+  build-backup:
+    if: needs.get-version.outputs.published != 'true'
+    needs: get-version
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+    uses: $/.github/workflows/build-image.yaml
+    secrets:
+      github-token: ${{ secrets.GITHUB_TOKEN }}
+    with:
+      target: backup
+      registry: ghcr.io
+      image_name: bryanwweber/apps-deploy-backup
+      version: ${{ needs.get-version.outputs.version }}

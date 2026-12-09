@@ -1,6 +1,5 @@
 #!/bin/bash
-# These versions are apps that aren't built locally and need to be specified.
-# Caddy and Calibre versions are specified in the docker-bake.hcl configuration.
+# Read the version pins for images built with Docker Bake.
 while IFS='|' read -r key value; do
     export "${key}=${value}"
 done < <(/usr/bin/docker buildx bake --progress quiet --file docker-bake.hcl --print \
