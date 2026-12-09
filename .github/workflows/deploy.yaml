@@ -6,7 +6,6 @@ on:
       - main
     paths:
       - "versions.sh"
-      - ".env.tpl"
       - "docker-compose.yml"
       - ".ci_support/deploy.sh"
       - ".github/workflows/deploy.yaml"

@@ -2,7 +2,7 @@ services:
   backup:
     image: ghcr.io/bryanwweber/apps-deploy-backup:${DOCKER_VOLUME_BACKUP_VERSION}
     restart: unless-stopped
-    stop_grace_period: 1h
+    stop_grace_period: 2m
     environment:
       BACKUP_CRON_EXPRESSION: ${BACKUP_CRON_EXPRESSION:-0 3 * * *}
       BACKUP_FILENAME: apps-deploy-%Y-%m-%dT%H-%M-%SZ.tar.gz

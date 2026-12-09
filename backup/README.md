@@ -7,7 +7,7 @@ Each run uploads a timestamped archive. Archives accumulate in the destination u
 ## Configure 1Password
 
 1. In the `App Deployment` vault, create a `Rsync.net Backup` item with text fields named `hostname`, `username`, and `path`. Use `de3541.rsync.net` as the hostname and a dedicated destination such as `backups/apps-deploy`, relative to the account's home.
-2. Create or import a dedicated Ed25519 key in the same vault as an SSH Key item named `Rsync.net Backup SSH Key`. Add its public key to the rsync.net account's `.ssh/authorized_keys`. The unattended job needs a key usable without a passphrase. The GitHub `deploy` environment's existing `OP_SERVICE_ACCOUNT_TOKEN` needs read access to both items. See the [1Password SSH key docs](https://www.1password.dev/cli/ssh-keys) and the [rsync.net public key setup](https://www.rsync.net/resources/howto/ssh_keys.html).
+2. Create or import a dedicated RSA-4096 client key in the same vault as an SSH Key item named `Rsync.net Backup SSH Key`. Use a key without a passphrase for unattended uploads. Add the public key to the rsync.net account's `.ssh/authorized_keys`. The GitHub `deploy` environment's existing `OP_SERVICE_ACCOUNT_TOKEN` needs read access to both items. See the [1Password SSH key docs](https://www.1password.dev/cli/ssh-keys) and the [rsync.net public key setup](https://www.rsync.net/resources/howto/ssh_keys.html).
 3. Create the destination directory using your existing rsync.net login and the verified host key in [`backup/known_hosts`](known_hosts).
 
    ```bash
@@ -15,9 +15,11 @@ Each run uploads a timestamped archive. Archives accumulate in the destination u
      your-account@de3541.rsync.net mkdir -p backups/apps-deploy
    ```
 
-4. Run **Deploy apps via Tailscale SSH** in GitHub Actions. The backup build job publishes the versioned image to GitHub Container Registry. The deployment job pulls that image, stops the backup scheduler before taking down the app containers, and starts the full Compose project. Create the external volumes during host setup, including the Karakeep volumes when its profile is off.
+4. Run **Deploy apps via Tailscale SSH** in GitHub Actions. The backup build job publishes the versioned image to GitHub Container Registry. The deployment job pulls that image, gives the backup scheduler up to two minutes to exit, and restarts the full Compose project. Deploy outside the backup window to avoid interrupting a run. Create the external volumes during host setup, including the Karakeep volumes when its profile is off.
 
 GitHub Actions uses `op run` to resolve the account settings and private key from the root [deployment template](../.env.tpl). Compose copies the private key into the backup container as a secret file. The container uses that file and the image's host pin for scheduled runs. After rotating the private key in 1Password, run the workflow again. If rsync.net rotates its host key, compare the new key's fingerprint with the [published fingerprints](https://www.rsync.net/resources/fingerprints.txt) before updating `backup/known_hosts` and rebuilding the image.
+
+RSA-4096 is a classical authentication key. OpenSSH supports hybrid post-quantum key exchange for transport, and rsync.net publishes a hybrid ML-DSA/Ed25519 server key fingerprint. Using the hybrid signature for client authentication also requires 1Password support for that SSH key type. [OpenSSH post-quantum support](https://www.openssh.org/pq.html), [1Password’s SSH roadmap](https://1password.com/blog/what-nsas-post-quantum-guidance-means-for-1password-customers)
 
 Renovate tracks the upstream Docker image tag in [Docker Bake](../docker-bake.hcl). To rebuild after changing the image files while keeping the same upstream version, run the deploy workflow with `rebuild` set to `backup`.
 
