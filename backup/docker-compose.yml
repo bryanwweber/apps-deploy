@@ -12,9 +12,9 @@ services:
       EXEC_LABEL: apps-deploy-rsync
       AGE_PUBLIC_KEYS: ${BACKUP_AGE_PUBLIC_KEYS:-}
       TZ: UTC
-      RSYNC_NET_HOST: ${RSYNC_NET_HOST:?Set RSYNC_NET_HOST in backup/.env}
-      RSYNC_NET_USER: ${RSYNC_NET_USER:?Set RSYNC_NET_USER in backup/.env}
-      RSYNC_NET_PATH: ${RSYNC_NET_PATH:?Set RSYNC_NET_PATH in backup/.env}
+      RSYNC_NET_HOST: ${RSYNC_NET_HOST:?Set the rsync.net hostname in 1Password}
+      RSYNC_NET_USER: ${RSYNC_NET_USER:?Set the rsync.net username in 1Password}
+      RSYNC_NET_PATH: ${RSYNC_NET_PATH:?Set the backup destination path in 1Password}
     labels:
       docker-volume-backup.exec-label: apps-deploy-rsync
       docker-volume-backup.copy-post: /usr/local/bin/upload-backup

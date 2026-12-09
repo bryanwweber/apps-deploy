@@ -80,15 +80,8 @@ For caddy and calibre, edit the version in `docker-bake.hcl`. For the other appl
    && docker volume create readeck_db
    ```
 
-1. Start the deployment from the local machine:
-
-   ```bash
-   source versions.sh
-   export PUBLIC_CLIENT_IP=<Public IP address of the host>
-   op run --env-file=.env.tpl -- docker compose up --detach --wait --wait-timeout 30
-   ```
- 
 1. Add the known host string for the remote host to a secret in the GitHub `deploy` environment in this repo. Add the Tailscale name of the host and the `apps-deploy` user to the GitHub variables for the environment. Add the public IP address of the host to a secret in the environment.
+1. Configure the [rsync.net backup settings](backup/README.md) and run **Deploy apps via Tailscale SSH** in GitHub Actions.
 
 ## Adding a new application
 

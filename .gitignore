@@ -11,4 +11,3 @@ wheels/
 
 # Environment config
 *.env
-/backup/known_hosts

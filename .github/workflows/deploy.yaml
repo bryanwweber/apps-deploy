@@ -6,9 +6,11 @@ on:
       - main
     paths:
       - "versions.sh"
+      - ".github/workflows/deploy.yaml"
       - ".github/workflows/build-caddy.yaml"
       - ".github/workflows/build-calibre.yaml"
       - ".github/workflows/build-image.yaml"
+      - "backup/**"
       - "caddy/Dockerfile"
       - "caddy/conf/Caddyfile"
       - "calibre/Dockerfile"
@@ -90,3 +92,9 @@ jobs:
           DOCKER_HOST: ssh://${{ vars.HETZNER_USER }}@${{ vars.HETZNER_HOST }}
           PUBLIC_CLIENT_IP: ${{ secrets.PUBLIC_CLIENT_IP }}
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+      - name: Deploy volume backups
+        run: op run --env-file backup/.env.tpl -- bash backup/deploy.sh
+        env:
+          DOCKER_HOST: ssh://${{ vars.HETZNER_USER }}@${{ vars.HETZNER_HOST }}
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          RSYNC_NET_KNOWN_HOSTS: ${{ secrets.RSYNC_NET_KNOWN_HOSTS }}
