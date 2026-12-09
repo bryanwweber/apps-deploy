@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "versions.sh"
+      - ".env.tpl"
+      - "docker-compose.yml"
       - ".github/workflows/deploy.yaml"
       - ".github/workflows/build-caddy.yaml"
       - ".github/workflows/build-calibre.yaml"
@@ -80,21 +82,28 @@ jobs:
           ping: ${{ vars.HETZNER_HOST }}
       - name: Install op
         uses: 1Password/install-cli-action@1a3160d5e9de1ae0803eaa08a88746f5ae3daa50 # v4.1.0
-      - name: Pull and restart the containers
+      - name: Deploy the Compose project
         run: |
           source versions.sh
-          op run --env-file .env.tpl -- docker compose pull --quiet
-          op run --env-file .env.tpl -- docker compose down
-          op run --env-file .env.tpl -- docker compose up --detach --wait --wait-timeout 30
+          op run --env-file .env.tpl -- bash -euo pipefail -c '
+            : "${RSYNC_NET_KNOWN_HOSTS:?Set the RSYNC_NET_KNOWN_HOSTS GitHub deploy environment secret}"
+            docker compose pull --quiet --ignore-buildable
+            docker compose build backup
+
+            backup_key=$(op read "op://App Deployment/Rsync.net Backup SSH Key/private key?ssh-format=openssh")
+            : "${backup_key:?1Password returned an empty SSH key}"
+            printf -v backup_key "%s\n" "$backup_key"
+            printf -v RSYNC_NET_KNOWN_HOSTS "%s\n" "$RSYNC_NET_KNOWN_HOSTS"
+
+            # Let any scheduled backup finish before stopping the apps.
+            docker compose stop backup
+            docker compose down
+            RSYNC_NET_SSH_KEY="$backup_key" docker compose up --detach --no-build --wait --wait-timeout 30
+          '
         env:
           HETZNER_USER: ${{ vars.HETZNER_USER }}
           HETZNER_HOST: ${{ vars.HETZNER_HOST }}
           DOCKER_HOST: ssh://${{ vars.HETZNER_USER }}@${{ vars.HETZNER_HOST }}
           PUBLIC_CLIENT_IP: ${{ secrets.PUBLIC_CLIENT_IP }}
-          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
-      - name: Deploy volume backups
-        run: op run --env-file backup/.env.tpl -- bash backup/deploy.sh
-        env:
-          DOCKER_HOST: ssh://${{ vars.HETZNER_USER }}@${{ vars.HETZNER_HOST }}
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
           RSYNC_NET_KNOWN_HOSTS: ${{ secrets.RSYNC_NET_KNOWN_HOSTS }}

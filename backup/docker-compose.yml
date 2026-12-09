@@ -1,5 +1,3 @@
-name: apps-deploy-backup
-
 services:
   backup:
     build: .
@@ -24,41 +22,19 @@ services:
       - rsync_net_known_hosts
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - atuin_postgres:/backup/atuin_postgres:ro
+      - atuin-data:/backup/atuin_postgres:ro
       - caddy_data:/backup/caddy_data:ro
       - caddy_config:/backup/caddy_config:ro
-      - forgejo_postgres:/backup/forgejo_postgres:ro
-      - forgejo_data:/backup/forgejo_data:ro
-      - karakeep_meilisearch:/backup/karakeep_meilisearch:ro
-      - karakeep_data:/backup/karakeep_data:ro
-      - kosyncserver_data:/backup/kosyncserver_data:ro
-      - readeck_data:/backup/readeck_data:ro
-      - readeck_db:/backup/readeck_db:ro
+      - forgejo-postgres:/backup/forgejo_postgres:ro
+      - forgejo-data:/backup/forgejo_data:ro
+      - meilisearch:/backup/karakeep_meilisearch:ro
+      - karakeep-data:/backup/karakeep_data:ro
+      - kosyncserver-data:/backup/kosyncserver_data:ro
+      - readeck-data:/backup/readeck_data:ro
+      - readeck-db:/backup/readeck_db:ro
 
 secrets:
   rsync_net_key:
     environment: RSYNC_NET_SSH_KEY
   rsync_net_known_hosts:
     environment: RSYNC_NET_KNOWN_HOSTS
-
-volumes:
-  atuin_postgres:
-    external: true
-  caddy_data:
-    external: true
-  caddy_config:
-    external: true
-  forgejo_postgres:
-    external: true
-  forgejo_data:
-    external: true
-  karakeep_meilisearch:
-    external: true
-  karakeep_data:
-    external: true
-  kosyncserver_data:
-    external: true
-  readeck_data:
-    external: true
-  readeck_db:
-    external: true

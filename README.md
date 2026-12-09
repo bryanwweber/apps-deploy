@@ -98,4 +98,4 @@ Karakeep is added to a profile so that it doesn't start by default. Use the `kar
 
 ## Backing up Docker volumes
 
-See the [rsync.net backup setup](backup/README.md) for the backup Compose project, 1Password SSH key setup, and first backup and restore checks.
+See the [rsync.net backup setup](backup/README.md) for the backup service, 1Password SSH key setup, and first backup and restore checks.
