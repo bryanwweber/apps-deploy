@@ -19,7 +19,6 @@ services:
     secrets:
       - source: rsync_net_key
         mode: 0400
-      - rsync_net_known_hosts
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - atuin-data:/backup/atuin_postgres:ro
@@ -36,5 +35,3 @@ services:
 secrets:
   rsync_net_key:
     environment: RSYNC_NET_SSH_KEY
-  rsync_net_known_hosts:
-    environment: RSYNC_NET_KNOWN_HOSTS

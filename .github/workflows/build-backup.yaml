@@ -9,6 +9,7 @@ on:
       - ".github/workflows/build-image.yaml"
       - "backup/.dockerignore"
       - "backup/Dockerfile"
+      - "backup/known_hosts"
       - "backup/ssh_config"
       - "backup/upload-backup.sh"
       - "docker-bake.hcl"

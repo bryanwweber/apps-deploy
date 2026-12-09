@@ -109,4 +109,3 @@ jobs:
           DOCKER_HOST: ssh://${{ vars.HETZNER_USER }}@${{ vars.HETZNER_HOST }}
           PUBLIC_CLIENT_IP: ${{ secrets.PUBLIC_CLIENT_IP }}
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
-          RSYNC_NET_KNOWN_HOSTS: ${{ secrets.RSYNC_NET_KNOWN_HOSTS }}

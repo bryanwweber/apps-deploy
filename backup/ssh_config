@@ -4,7 +4,7 @@ Host *
     IdentityAgent none
     IdentityFile /run/secrets/rsync_net_key
     StrictHostKeyChecking yes
-    UserKnownHostsFile /run/secrets/rsync_net_known_hosts
+    UserKnownHostsFile /etc/ssh/rsync-net-known-hosts
     GlobalKnownHostsFile /dev/null
     ConnectTimeout 15
     ServerAliveInterval 30

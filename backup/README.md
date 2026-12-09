@@ -4,27 +4,20 @@ The root [Docker Compose configuration](../docker-compose.yml) includes the back
 
 Each run uploads a timestamped archive. Archives accumulate in the destination until removed. To change the schedule or enable age encryption before upload, add the corresponding fields to the 1Password item and uncomment their references in [the deployment template](../.env.tpl). Keep the matching decryption identity available for restores. See the [upstream encryption documentation](https://offen.github.io/docker-volume-backup/how-tos/encrypt-backups.html).
 
-## Configure 1Password and GitHub
+## Configure 1Password
 
-1. In the `App Deployment` vault, create a `Rsync.net Backup` item with text fields named `hostname`, `username`, and `path`. Use the account's assigned rsync.net hostname and a dedicated destination such as `backups/apps-deploy`, relative to the account's home.
+1. In the `App Deployment` vault, create a `Rsync.net Backup` item with text fields named `hostname`, `username`, and `path`. Use `de3541.rsync.net` as the hostname and a dedicated destination such as `backups/apps-deploy`, relative to the account's home.
 2. Create or import a dedicated Ed25519 key in the same vault as an SSH Key item named `Rsync.net Backup SSH Key`. Add its public key to the rsync.net account's `.ssh/authorized_keys`. The unattended job needs a key usable without a passphrase. The GitHub `deploy` environment's existing `OP_SERVICE_ACCOUNT_TOKEN` needs read access to both items. See the [1Password SSH key docs](https://www.1password.dev/cli/ssh-keys) and the [rsync.net public key setup](https://www.rsync.net/resources/howto/ssh_keys.html).
-3. Get the server's Ed25519 host key using the exact hostname from 1Password. Compare the resulting fingerprint with the [rsync.net published fingerprints](https://www.rsync.net/resources/fingerprints.txt). Save the full verified `known_hosts` line, including the hostname, as the `RSYNC_NET_KNOWN_HOSTS` secret in the GitHub `deploy` environment.
+3. Create the destination directory using your existing rsync.net login and the verified host key in [`backup/known_hosts`](known_hosts).
 
    ```bash
-   ssh-keyscan -t ed25519 your-server.rsync.net
+   ssh -o UserKnownHostsFile=backup/known_hosts -o StrictHostKeyChecking=yes \
+     your-account@de3541.rsync.net mkdir -p backups/apps-deploy
    ```
 
-   Check the fingerprint by piping the result into `ssh-keygen -lf -`.
+4. Run **Deploy apps via Tailscale SSH** in GitHub Actions. The backup build job publishes the versioned image to GitHub Container Registry. The deployment job pulls that image, stops the backup scheduler before taking down the app containers, and starts the full Compose project. Create the external volumes during host setup, including the Karakeep volumes when its profile is off.
 
-4. Create the destination directory using your existing rsync.net login and the verified host key.
-
-   ```bash
-   ssh your-account@your-server.rsync.net mkdir -p backups/apps-deploy
-   ```
-
-5. Run **Deploy apps via Tailscale SSH** in GitHub Actions. The backup build job publishes the versioned image to GitHub Container Registry. The deployment job pulls that image, stops the backup scheduler before taking down the app containers, and starts the full Compose project. Create the external volumes during host setup, including the Karakeep volumes when its profile is off.
-
-GitHub Actions resolves the account settings through 1Password and passes the private key and host pin into the backup container as Compose secret files. The container uses these files for scheduled runs. After rotating the key or updating the host pin, run the workflow again.
+GitHub Actions uses `op run` to resolve the account settings and private key from the root [deployment template](../.env.tpl). Compose copies the private key into the backup container as a secret file. The container uses that file and the image's host pin for scheduled runs. After rotating the private key in 1Password, run the workflow again. If rsync.net rotates its host key, compare the new key's fingerprint with the [published fingerprints](https://www.rsync.net/resources/fingerprints.txt) before updating `backup/known_hosts` and rebuilding the image.
 
 Renovate tracks the upstream Docker image tag in [Docker Bake](../docker-bake.hcl). To rebuild after changing the image files while keeping the same upstream version, run the deploy workflow with `rebuild` set to `backup`.
 
