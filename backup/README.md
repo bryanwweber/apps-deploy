@@ -15,7 +15,7 @@ Each run uploads a timestamped archive. Archives accumulate in the destination u
      your-account@de3541.rsync.net mkdir -p backups/apps-deploy
    ```
 
-4. Run **Deploy apps via Tailscale SSH** in GitHub Actions. The backup build job publishes the versioned image to GitHub Container Registry. The deployment job pulls that image, gives the backup scheduler up to two minutes to exit, and restarts the full Compose project. Deploy outside the backup window to avoid interrupting a run. Create the external volumes during host setup, including the Karakeep volumes when its profile is off.
+4. Run **Deploy apps via Tailscale SSH** in GitHub Actions. The backup build job publishes the versioned image to GitHub Container Registry. The package must be public before the deployment job pulls it. The deployment job gives the backup scheduler up to two minutes to exit and restarts the full Compose project. Deploy outside the backup window to avoid interrupting a run. Create the external volumes during host setup, including the Karakeep volumes when its profile is off.
 
 GitHub Actions uses `op run` to resolve the account settings and private key from the root [deployment template](../.env.tpl). Compose copies the private key into the backup container as a secret file. The container uses that file and the image's host pin for scheduled runs. After rotating the private key in 1Password, run the workflow again. If rsync.net rotates its host key, compare the new key's fingerprint with the [published fingerprints](https://www.rsync.net/resources/fingerprints.txt) before updating `backup/known_hosts` and rebuilding the image.
 
