@@ -24,6 +24,8 @@ services:
   karakeep:
     image: ghcr.io/karakeep-app/karakeep:${KARAKEEP_VERSION}
     restart: unless-stopped
+    labels:
+      docker-volume-backup.stop-during-backup: apps-deploy
     volumes:
       - karakeep-data:/data
     network_mode: service:ts-karakeep
@@ -66,6 +68,8 @@ services:
   meilisearch:
     image: getmeili/meilisearch:v1.15.2
     restart: unless-stopped
+    labels:
+      docker-volume-backup.stop-during-backup: apps-deploy
     environment:
       MEILI_NO_ANALYTICS: "true"
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}

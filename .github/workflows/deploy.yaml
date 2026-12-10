@@ -6,9 +6,14 @@ on:
       - main
     paths:
       - "versions.sh"
+      - "docker-compose.yml"
+      - ".ci_support/deploy.sh"
+      - ".github/workflows/deploy.yaml"
+      - ".github/workflows/build-backup.yaml"
       - ".github/workflows/build-caddy.yaml"
       - ".github/workflows/build-calibre.yaml"
       - ".github/workflows/build-image.yaml"
+      - "backup/**"
       - "caddy/Dockerfile"
       - "caddy/conf/Caddyfile"
       - "calibre/Dockerfile"
@@ -20,6 +25,7 @@ on:
         type: choice
         options:
           - none
+          - backup
           - caddy
           - calibre
 
@@ -30,6 +36,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build-backup:
+    uses: $/.github/workflows/build-backup.yaml
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+    with:
+      force: ${{ inputs.rebuild == 'backup' }}
+
   build-caddy:
     uses: $/.github/workflows/build-caddy.yaml
     permissions:
@@ -47,7 +62,7 @@ jobs:
       force: ${{ inputs.rebuild == 'calibre' }}
 
   deploy:
-    needs: [build-caddy, build-calibre]
+    needs: [build-backup, build-caddy, build-calibre]
     # An existing image tag skips its build.
     if: ${{ !failure() && !cancelled() }}
     name: Deploy via Tailscale
@@ -78,12 +93,8 @@ jobs:
           ping: ${{ vars.HETZNER_HOST }}
       - name: Install op
         uses: 1Password/install-cli-action@1a3160d5e9de1ae0803eaa08a88746f5ae3daa50 # v4.1.0
-      - name: Pull and restart the containers
-        run: |
-          source versions.sh
-          op run --env-file .env.tpl -- docker compose pull --quiet
-          op run --env-file .env.tpl -- docker compose down
-          op run --env-file .env.tpl -- docker compose up --detach --wait --wait-timeout 30
+      - name: Deploy the Compose project
+        run: op run --env-file .env.tpl -- bash .ci_support/deploy.sh
         env:
           HETZNER_USER: ${{ vars.HETZNER_USER }}
           HETZNER_HOST: ${{ vars.HETZNER_HOST }}

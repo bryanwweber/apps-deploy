@@ -38,6 +38,9 @@ services:
   atuin-db:
     image: postgres:${POSTGRES_VERSION}
     restart: unless-stopped
+    stop_grace_period: 1m
+    labels:
+      docker-volume-backup.stop-during-backup: apps-deploy
     volumes: # Don't remove permanent storage for index database files!
       - "atuin-data:/var/lib/postgresql/"
     network_mode: service:ts-atuin

@@ -22,6 +22,8 @@ services:
   caddy:
     image: ghcr.io/bryanwweber/caddy:${CADDY_VERSION}-${CADDY_DNS_NAMECHEAP_VERSION}
     restart: unless-stopped
+    labels:
+      docker-volume-backup.stop-during-backup: apps-deploy
     environment:
       - PUBLIC_CLIENT_IP=${PUBLIC_CLIENT_IP}
       - NAMECHEAP_API_KEY=${NAMECHEAP_API_KEY}
