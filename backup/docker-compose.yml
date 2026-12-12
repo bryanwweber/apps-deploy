@@ -1,23 +1,25 @@
 services:
   backup:
-    image: ghcr.io/bryanwweber/apps-deploy-backup:${DOCKER_VOLUME_BACKUP_VERSION}
+    image: ghcr.io/offen/docker-volume-backup:${DOCKER_VOLUME_BACKUP_VERSION}
     restart: unless-stopped
     stop_grace_period: 2m
     environment:
       BACKUP_CRON_EXPRESSION: ${BACKUP_CRON_EXPRESSION:-0 3 * * *}
+      BACKUP_JITTER: "90s"
+      # Use all available threads for compression
+      GZIP_PARALLELISM: 0
       BACKUP_FILENAME: apps-deploy-%Y-%m-%dT%H-%M-%SZ.tar.gz
-      BACKUP_STOP_DURING_BACKUP_LABEL: apps-deploy
-      EXEC_LABEL: apps-deploy-rsync
-      AGE_PUBLIC_KEYS: ${BACKUP_AGE_PUBLIC_KEYS:-}
+      SSH_HOST_NAME: ${RSYNC_NET_HOST:?Set the rsync.net hostname in 1Password}
+      SSH_KNOWN_HOSTS_FILE: "/run/secrets/rsync_net_known_hosts"
+      SSH_REMOTE_PATH: ${RSYNC_NET_PATH:?Set the backup destination path in 1Password}
+      SSH_USER: ${RSYNC_NET_USER:?Set the rsync.net username in 1Password}
+      SSH_IDENTITY_FILE: "/run/secrets/rsync_net_key"
+      BACKUP_STOP_DURING_BACKUP_LABEL: true
       TZ: UTC
-      RSYNC_NET_HOST: ${RSYNC_NET_HOST:?Set the rsync.net hostname in 1Password}
-      RSYNC_NET_USER: ${RSYNC_NET_USER:?Set the rsync.net username in 1Password}
-      RSYNC_NET_PATH: ${RSYNC_NET_PATH:?Set the backup destination path in 1Password}
-    labels:
-      docker-volume-backup.exec-label: apps-deploy-rsync
-      docker-volume-backup.copy-post: /usr/local/bin/upload-backup
     secrets:
       - source: rsync_net_key
+        mode: 0400
+      - source: rsync_net_known_hosts
         mode: 0400
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -35,3 +37,7 @@ services:
 secrets:
   rsync_net_key:
     environment: RSYNC_NET_SSH_KEY
+  # This value is not a secret, but this is the most convenient way to mount the
+  # value as a file because SSH requires this to be a real file
+  rsync_net_known_hosts:
+    environment: RSYNC_NET_KNOWN_HOSTS
