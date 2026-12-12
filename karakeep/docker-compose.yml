@@ -25,7 +25,7 @@ services:
     image: ghcr.io/karakeep-app/karakeep:${KARAKEEP_VERSION}
     restart: unless-stopped
     labels:
-      docker-volume-backup.stop-during-backup: apps-deploy
+      docker-volume-backup.stop-during-backup: true
     volumes:
       - karakeep-data:/data
     network_mode: service:ts-karakeep

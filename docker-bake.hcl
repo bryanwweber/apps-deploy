@@ -1,13 +1,8 @@
 group "default" {
-  targets = ["backup", "calibre", "caddy"]
+  targets = ["calibre", "caddy"]
 }
 
 target "docker-metadata-action" {}
-
-variable "DOCKER_VOLUME_BACKUP_VERSION" {
-  # renovate: datasource=docker depName=offen/docker-volume-backup
-  default = "v2.51.0"
-}
 
 variable "CADDY_VERSION" {
   # renovate: datasource=github-releases depName=caddyserver/caddy
@@ -27,26 +22,6 @@ variable "CALIBRE_VERSION" {
 variable "UBUNTU_VERSION" {
   # renovate: datasource=docker depName=ubuntu
   default = "resolute-20261123"
-}
-
-target "backup" {
-  inherits = [ "docker-metadata-action" ]
-  context = "backup"
-  dockerfile = "Dockerfile"
-  args = {
-    "DOCKER_VOLUME_BACKUP_VERSION" = "${DOCKER_VOLUME_BACKUP_VERSION}"
-  }
-  tags = [ "ghcr.io/bryanwweber/apps-deploy-backup:${DOCKER_VOLUME_BACKUP_VERSION}", "ghcr.io/bryanwweber/apps-deploy-backup:latest" ]
-  platforms = [ "linux/amd64", "linux/arm64" ]
-  attest = [
-    {
-      type = "provenance"
-      mode = "max"
-    },
-    {
-      type = "sbom"
-    }
-  ]
 }
 
 target "caddy" {

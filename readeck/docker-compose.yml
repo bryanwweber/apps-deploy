@@ -23,7 +23,7 @@ services:
     image: codeberg.org/readeck/readeck:${READECK_VERSION}
     restart: unless-stopped
     labels:
-      docker-volume-backup.stop-during-backup: apps-deploy
+      docker-volume-backup.stop-during-backup: true
     network_mode: service:ts-readeck
     volumes:
       - readeck-data:/readeck
@@ -49,7 +49,7 @@ services:
     container_name: readeck-db
     stop_grace_period: 1m
     labels:
-      docker-volume-backup.stop-during-backup: apps-deploy
+      docker-volume-backup.stop-during-backup: true
     network_mode: service:ts-readeck
     environment:
       POSTGRES_DB: ${READECK_DB_NAME}

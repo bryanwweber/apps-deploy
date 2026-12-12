@@ -13,7 +13,6 @@ on:
       - ".github/workflows/build-caddy.yaml"
       - ".github/workflows/build-calibre.yaml"
       - ".github/workflows/build-image.yaml"
-      - "backup/**"
       - "caddy/Dockerfile"
       - "caddy/conf/Caddyfile"
       - "calibre/Dockerfile"
@@ -25,7 +24,6 @@ on:
         type: choice
         options:
           - none
-          - backup
           - caddy
           - calibre
 
@@ -36,15 +34,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-backup:
-    uses: $/.github/workflows/build-backup.yaml
-    permissions:
-      contents: read
-      packages: write
-      attestations: write
-    with:
-      force: ${{ inputs.rebuild == 'backup' }}
-
   build-caddy:
     uses: $/.github/workflows/build-caddy.yaml
     permissions:
@@ -62,7 +51,7 @@ jobs:
       force: ${{ inputs.rebuild == 'calibre' }}
 
   deploy:
-    needs: [build-backup, build-caddy, build-calibre]
+    needs: [build-caddy, build-calibre]
     # An existing image tag skips its build.
     if: ${{ !failure() && !cancelled() }}
     name: Deploy via Tailscale

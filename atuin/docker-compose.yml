@@ -30,6 +30,8 @@ services:
       # The localhost here is needed because all the containers are in the ts-atuin namespace
       ATUIN_DB_URI: postgres://${ATUIN_DB_USERNAME}:${ATUIN_DB_PASSWORD}@localhost/${ATUIN_DB_NAME}
       RUST_LOG: info,atuin_server=debug
+    labels:
+      docker-volume-backup.stop-during-backup: true
     depends_on:
       atuin-db:
         condition: service_healthy
@@ -40,7 +42,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 1m
     labels:
-      docker-volume-backup.stop-during-backup: apps-deploy
+      docker-volume-backup.stop-during-backup: true
     volumes: # Don't remove permanent storage for index database files!
       - "atuin-data:/var/lib/postgresql/"
     network_mode: service:ts-atuin
