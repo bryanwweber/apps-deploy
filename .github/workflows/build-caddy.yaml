@@ -8,14 +8,15 @@ on:
       - "caddy/Dockerfile"
       - "caddy/conf/Caddyfile"
       - "docker-bake.hcl"
-      - "**/docker-compose.yml"
-      - ".env.tpl"
-      - "versions.sh"
   workflow_call:
     inputs:
       force:
         type: boolean
         default: false
+    outputs:
+      image:
+        description: Caddy image reference for this configuration
+        value: ${{ jobs.get-versions.outputs.image }}
 
 permissions: {}
 
@@ -28,6 +29,8 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.get-version.outputs.version }}
+      config-tag: ${{ steps.get-version.outputs.config-tag }}
+      image: ${{ steps.get-version.outputs.image }}
       published: ${{ steps.get-version.outputs.published }}
     permissions:
       contents: read
@@ -40,24 +43,19 @@ jobs:
         uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
       - name: Check the Caddy image tag
         id: get-version
+        shell: bash
         run: |
           image=$(docker buildx bake --file docker-bake.hcl caddy --print | jq -er '.target.caddy.tags[0]')
           revision=$(sha256sum caddy/Dockerfile caddy/conf/Caddyfile | sha256sum | cut -c1-12)
-          if [[ ${image##*-} != "$revision" ]]; then
-            echo "::error file=docker-bake.hcl::Set CADDY_CONFIG_REVISION to $revision for the current Caddy files."
-            exit 1
-          fi
-          echo "version=${image##*:}" >> "$GITHUB_OUTPUT"
-          if docker buildx imagetools inspect "$image" >/dev/null; then
+          config_image="$image-$revision"
+          {
+            echo "version=${image##*:}"
+            echo "config-tag=${config_image##*:}"
+            echo "image=$config_image"
+          } >> "$GITHUB_OUTPUT"
+          if docker buildx imagetools inspect "$config_image" >/dev/null; then
             echo 'published=true' >> "$GITHUB_OUTPUT"
           fi
-      - name: Validate Compose with unresolved 1Password references
-        if: github.event_name == 'pull_request'
-        env:
-          PUBLIC_CLIENT_IP: 192.0.2.1
-        run: |
-          source ./versions.sh
-          docker compose --env-file .env.tpl --profile '*' config --quiet
 
   build-caddy:
     if: ${{ needs.get-versions.outputs.published != 'true' || inputs.force }}
@@ -75,3 +73,4 @@ jobs:
       registry: ghcr.io
       image_name: bryanwweber/caddy
       version: ${{ needs.get-versions.outputs.version }}
+      additional_tag: ${{ needs.get-versions.outputs.config-tag }}

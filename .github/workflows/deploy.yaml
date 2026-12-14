@@ -84,8 +84,11 @@ jobs:
       - name: Install op
         uses: 1Password/install-cli-action@1a3160d5e9de1ae0803eaa08a88746f5ae3daa50 # v4.1.0
       - name: Deploy the Compose project
-        run: op run --env-file .env.tpl -- bash .ci_support/deploy.sh
+        run: |
+          : "${CADDY_IMAGE:?The build workflow did not provide a Caddy image}"
+          op run --env-file .env.tpl -- bash .ci_support/deploy.sh
         env:
+          CADDY_IMAGE: ${{ needs.build-caddy.outputs.image }}
           HETZNER_USER: ${{ vars.HETZNER_USER }}
           HETZNER_HOST: ${{ vars.HETZNER_HOST }}
           DOCKER_HOST: ssh://${{ vars.HETZNER_USER }}@${{ vars.HETZNER_HOST }}

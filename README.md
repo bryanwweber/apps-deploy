@@ -12,7 +12,7 @@ Additionally, zizmor is used to monitor the workflows for security.
 
 For the backup image, Caddy, and Calibre, edit the version in `docker-bake.hcl`. For the other applications, edit `versions.sh`. When the commit is pushed to `main`, GitHub Actions will automatically update the containers on the host.
 
-When changing `caddy/Dockerfile` or `caddy/conf/Caddyfile`, update `CADDY_CONFIG_REVISION` in `docker-bake.hcl` using the command next to the variable. The Caddy build validates the configuration, and the revision gives each configuration its own image tag for rollback.
+The Caddy workflow validates the configuration and publishes an additional tag based on `caddy/Dockerfile` and `caddy/conf/Caddyfile`. Deployments use that tag automatically. For local Compose commands, `CADDY_IMAGE` defaults to `ghcr.io/bryanwweber/caddy:latest`.
 
 ## Setting up a new host
 

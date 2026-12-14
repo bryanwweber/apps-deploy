@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+: "${CALIBRE_LIBRARY:?Set the Calibre library path}"
+: "${RSYNC_NET_HOST:?Set the rsync.net hostname in 1Password}"
+: "${RSYNC_NET_PATH:?Set the backup destination path in 1Password}"
+: "${RSYNC_NET_USER:?Set the rsync.net username in 1Password}"
+: "${RSYNC_NET_KNOWN_HOSTS:?Set the rsync.net known hosts entry in 1Password}"
 : "${RSYNC_NET_SSH_KEY:?Set the rsync.net private key in 1Password}"
 # OpenSSH expects a trailing newline in the private key file.
 if [[ $RSYNC_NET_SSH_KEY != *$'\n' ]]; then

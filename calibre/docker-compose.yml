@@ -24,8 +24,10 @@ services:
     restart: unless-stopped
     volumes:
       - type: bind
-        source: ${CALIBRE_LIBRARY}
+        source: ${CALIBRE_LIBRARY:-./library}
         target: /library
+        bind:
+          create_host_path: false
     depends_on:
       ts-calibre:
         condition: service_healthy
