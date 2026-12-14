@@ -2,14 +2,15 @@ name: Build and publish Caddy image
 
 on:
   pull_request:
-    branches:
-      - main
     paths:
       - ".github/workflows/build-caddy.yaml"
       - ".github/workflows/build-image.yaml"
       - "caddy/Dockerfile"
       - "caddy/conf/Caddyfile"
       - "docker-bake.hcl"
+      - "**/docker-compose.yml"
+      - ".env.tpl"
+      - "versions.sh"
   workflow_call:
     inputs:
       force:
@@ -27,9 +28,9 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.get-version.outputs.version }}
-      tags: ${{ steps.get-tags.outputs.tags }}
+      published: ${{ steps.get-version.outputs.published }}
     permissions:
-      packages: read
+      contents: read
     steps:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,20 +38,31 @@ jobs:
           persist-credentials: false
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
-      - name: Get latest caddy version
+      - name: Check the Caddy image tag
         id: get-version
         run: |
-          echo "version=$(docker buildx bake --file docker-bake.hcl caddy --print | jq -r '.target.caddy.args | .CADDY_VERSION + "-" + .CADDY_DNS_NAMECHEAP_VERSION')" >> $GITHUB_OUTPUT
-      - name: Get latest published caddy tag
-        id: get-tags
-        run: |
-          echo "tags=$(gh api -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" /user/packages/container/caddy/versions | jq -cr 'sort_by(-.id)[0].metadata.container.tags' || echo '[]')" >> $GITHUB_OUTPUT
+          image=$(docker buildx bake --file docker-bake.hcl caddy --print | jq -er '.target.caddy.tags[0]')
+          revision=$(sha256sum caddy/Dockerfile caddy/conf/Caddyfile | sha256sum | cut -c1-12)
+          if [[ ${image##*-} != "$revision" ]]; then
+            echo "::error file=docker-bake.hcl::Set CADDY_CONFIG_REVISION to $revision for the current Caddy files."
+            exit 1
+          fi
+          echo "version=${image##*:}" >> "$GITHUB_OUTPUT"
+          if docker buildx imagetools inspect "$image" >/dev/null; then
+            echo 'published=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate Compose with unresolved 1Password references
+        if: github.event_name == 'pull_request'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          PUBLIC_CLIENT_IP: 192.0.2.1
+        run: |
+          source ./versions.sh
+          docker compose --env-file .env.tpl --profile '*' config --quiet
 
   build-caddy:
-    if: ${{ !contains(fromJson(needs.get-versions.outputs.tags), needs.get-versions.outputs.version) || inputs.force }}
+    if: ${{ needs.get-versions.outputs.published != 'true' || inputs.force }}
     permissions:
+      contents: read
       packages: write
       attestations: write
     uses: $/.github/workflows/build-image.yaml

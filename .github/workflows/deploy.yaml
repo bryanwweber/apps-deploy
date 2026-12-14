@@ -37,6 +37,7 @@ jobs:
   build-caddy:
     uses: $/.github/workflows/build-caddy.yaml
     permissions:
+      contents: read
       packages: write
       attestations: write
     with:

@@ -14,6 +14,11 @@ variable "CADDY_DNS_NAMECHEAP_VERSION" {
   default = "1.0.0"
 }
 
+variable "CADDY_CONFIG_REVISION" {
+  # sha256sum caddy/Dockerfile caddy/conf/Caddyfile | sha256sum | cut -c1-12
+  default = "a809096b9905"
+}
+
 variable "CALIBRE_VERSION" {
   # renovate: datasource=github-releases depName=kovidgoyal/calibre
   default = "9.20.0"
@@ -32,7 +37,7 @@ target "caddy" {
     "CADDY_VERSION" = "${CADDY_VERSION}"
     "CADDY_DNS_NAMECHEAP_VERSION" = "${CADDY_DNS_NAMECHEAP_VERSION}"
   }
-  tags = [ "ghcr.io/bryanwweber/caddy:${CADDY_VERSION}-${CADDY_DNS_NAMECHEAP_VERSION}", "ghcr.io/bryanwweber/caddy:latest" ]
+  tags = [ "ghcr.io/bryanwweber/caddy:${CADDY_VERSION}-${CADDY_DNS_NAMECHEAP_VERSION}-${CADDY_CONFIG_REVISION}", "ghcr.io/bryanwweber/caddy:latest" ]
   platforms = [ "linux/amd64", "linux/arm64" ]
   attest = [
     {

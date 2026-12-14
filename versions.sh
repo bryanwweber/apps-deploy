@@ -2,8 +2,9 @@
 # Read the version pins for images built with Docker Bake.
 while IFS='|' read -r key value; do
     export "${key}=${value}"
-done < <(/usr/bin/docker buildx bake --progress quiet --file docker-bake.hcl --print \
-    | jq -r '.target[] | .args | to_entries[] | "\(.key)|\(.value)"')
+done < <(docker buildx bake --progress quiet --file docker-bake.hcl --print \
+    | jq -r '(.target[] | .args | to_entries[] | "\(.key)|\(.value)"),
+             "CADDY_IMAGE|\(.target.caddy.tags[0])"')
 # renovate: datasource=github-releases depName=atuinsh/atuin
 export ATUIN_VERSION=18.28.0
 # renovate: datasource=github-releases depName=offen/docker-volume-backup
