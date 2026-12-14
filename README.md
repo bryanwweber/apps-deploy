@@ -101,3 +101,7 @@ Karakeep is added to a profile so that it doesn't start by default. Use the `kar
 ## Backing up Docker volumes
 
 See the [rsync.net backup setup](backup/README.md) for the backup service, 1Password SSH key setup, and first backup and restore checks.
+
+## Ebook Manager
+
+See the [Ebook Manager setup](ebook-manager/README.md) for Hetzner volume provisioning, Syncthing pairing, and the KOReader catalog URL.
