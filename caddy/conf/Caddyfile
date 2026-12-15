@@ -18,6 +18,7 @@
 		}
 	}
 	@calibre host calibre.apps.bryanwweber.com
+	@ebooks host ebooks.apps.bryanwweber.com
 	@karakeep host karakeep.apps.bryanwweber.com
 	@kosyncserver host kosyncserver.apps.bryanwweber.com
 	@atuin host atuin.apps.bryanwweber.com
@@ -28,6 +29,13 @@
 	# tailscale service in each container matches the name used in the reverse proxy.
 	handle @calibre {
 		reverse_proxy http://calibre:8080
+	}
+	handle @ebooks {
+		@catalog path /opds/* /books/*
+		handle @catalog {
+			reverse_proxy http://ebook-manager:8080
+		}
+		respond 404
 	}
 	handle @karakeep {
 		reverse_proxy http://karakeep:3000

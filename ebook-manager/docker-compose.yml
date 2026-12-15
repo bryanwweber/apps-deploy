@@ -1,0 +1,113 @@
+x-tailscale: &tailscale
+  image: ghcr.io/tailscale/tailscale:${TAILSCALE_VERSION}
+  environment: &tailscale-environment
+    TS_AUTHKEY: ${TS_AUTHKEY}?ephemeral=false
+    TS_STATE_DIR: /var/lib/tailscale
+    TS_USERSPACE: "false"
+  devices:
+    - /dev/net/tun:/dev/net/tun
+  cap_add:
+    - net_admin
+    - sys_module
+  healthcheck:
+    test: ["CMD-SHELL", "tailscale status"]
+    interval: 1s
+    timeout: 5s
+    retries: 60
+  restart: unless-stopped
+
+services:
+  ts-ebook-manager:
+    <<: *tailscale
+    hostname: ebook-manager
+    environment:
+      <<: *tailscale-environment
+      TS_EXTRA_ARGS: --advertise-tags=tag:ebook-manager
+    volumes:
+      - tailscale-data-ebook-manager:/var/lib/tailscale
+    networks:
+      - ebook-manager
+
+  ebook-manager:
+    image: ghcr.io/bryanwweber/ebook-manager:${EBOOK_MANAGER_VERSION}
+    restart: unless-stopped
+    stop_grace_period: 4m
+    labels:
+      docker-volume-backup.stop-during-backup: "true"
+    network_mode: service:ts-ebook-manager
+    depends_on:
+      ts-ebook-manager:
+        condition: service_healthy
+    volumes:
+      - type: volume
+        source: ebook-manager-data
+        target: /data/inbox
+        read_only: true
+        volume:
+          subpath: inbox
+      - type: volume
+        source: ebook-manager-data
+        target: /data/library
+        volume:
+          subpath: library
+      - type: volume
+        source: ebook-manager-data
+        target: /data/state
+        volume:
+          subpath: state
+      - type: volume
+        source: ebook-manager-data
+        target: /opt/acsm
+        read_only: true
+        volume:
+          subpath: acsm-tool
+      - ebook-manager-activation:/run/ebook-manager/activation
+
+  ts-ebook-sync:
+    <<: *tailscale
+    profiles: [ebook-sync]
+    hostname: ebook-sync
+    environment:
+      <<: *tailscale-environment
+      TS_EXTRA_ARGS: --advertise-tags=tag:ebook-sync
+    volumes:
+      - tailscale-data-ebook-sync:/var/lib/tailscale
+    networks:
+      - ebook-sync
+
+  syncthing:
+    image: ghcr.io/syncthing/syncthing:${SYNCTHING_VERSION}
+    profiles: [ebook-sync]
+    restart: unless-stopped
+    environment:
+      PUID: "10001"
+      PGID: "10001"
+    network_mode: service:ts-ebook-sync
+    depends_on:
+      ts-ebook-sync:
+        condition: service_healthy
+    volumes:
+      - ebook-sync-config:/var/syncthing
+      - type: volume
+        source: ebook-manager-data
+        target: /inbox
+        volume:
+          subpath: inbox
+
+networks:
+  ebook-manager:
+  ebook-sync:
+
+volumes:
+  ebook-manager-data:
+    name: ebook_manager_data
+    external: true
+  ebook-manager-activation:
+    name: ebook_manager_activation
+    external: true
+  ebook-sync-config:
+    name: ebook_syncthing_config
+  tailscale-data-ebook-manager:
+    name: tailscale-data-ebook-manager
+  tailscale-data-ebook-sync:
+    name: tailscale-data-ebook-sync

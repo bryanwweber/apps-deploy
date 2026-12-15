@@ -9,6 +9,8 @@ services:
       # Use all available threads for compression
       GZIP_PARALLELISM: 0
       BACKUP_FILENAME: apps-deploy-%Y-%m-%dT%H-%M-%SZ.tar.gz
+      # Skip intake job workspaces and Python temporary files while keeping the ledger.
+      BACKUP_EXCLUDE_REGEXP: '^/backup/ebook_manager_data/(state/([0-9a-f]{64}|tmp[^/]+)|library/(tmp[^/]+|books/[^/]+/tmp[^/]+))(/|$)'
       SSH_HOST_NAME: ${RSYNC_NET_HOST:-}
       SSH_KNOWN_HOSTS_FILE: "/run/secrets/rsync_net_known_hosts"
       SSH_REMOTE_PATH: ${RSYNC_NET_PATH:-}
@@ -26,6 +28,18 @@ services:
       - atuin-data:/backup/atuin_postgres:ro
       - caddy_data:/backup/caddy_data:ro
       - caddy_config:/backup/caddy_config:ro
+      - type: volume
+        source: ebook-manager-data
+        target: /backup/ebook_manager_data/library
+        read_only: true
+        volume:
+          subpath: library
+      - type: volume
+        source: ebook-manager-data
+        target: /backup/ebook_manager_data/state
+        read_only: true
+        volume:
+          subpath: state
       - forgejo-postgres:/backup/forgejo_postgres:ro
       - forgejo-data:/backup/forgejo_data:ro
       - meilisearch:/backup/karakeep_meilisearch:ro

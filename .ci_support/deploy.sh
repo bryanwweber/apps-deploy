@@ -18,4 +18,4 @@ docker compose pull --quiet
 # Give the scheduler its shutdown grace period before stopping the apps.
 docker compose stop backup
 docker compose down
-docker compose up --detach --wait --wait-timeout 30
+docker compose up --detach --wait --wait-timeout 120
