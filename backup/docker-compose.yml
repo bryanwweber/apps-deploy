@@ -9,10 +9,10 @@ services:
       # Use all available threads for compression
       GZIP_PARALLELISM: 0
       BACKUP_FILENAME: apps-deploy-%Y-%m-%dT%H-%M-%SZ.tar.gz
-      SSH_HOST_NAME: ${RSYNC_NET_HOST:?Set the rsync.net hostname in 1Password}
+      SSH_HOST_NAME: ${RSYNC_NET_HOST:-}
       SSH_KNOWN_HOSTS_FILE: "/run/secrets/rsync_net_known_hosts"
-      SSH_REMOTE_PATH: ${RSYNC_NET_PATH:?Set the backup destination path in 1Password}
-      SSH_USER: ${RSYNC_NET_USER:?Set the rsync.net username in 1Password}
+      SSH_REMOTE_PATH: ${RSYNC_NET_PATH:-}
+      SSH_USER: ${RSYNC_NET_USER:-}
       SSH_IDENTITY_FILE: "/run/secrets/rsync_net_key"
       BACKUP_STOP_DURING_BACKUP_LABEL: true
       TZ: UTC

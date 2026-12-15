@@ -15,6 +15,9 @@ on:
       version:
         required: true
         type: string
+      additional_tag:
+        type: string
+        default: ""
     secrets:
       github-token:
         required: true
@@ -46,6 +49,7 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}},priority=700
             type=ref,event=pr,prefix=pr-,enable=true,priority=600
             type=raw,value=${{ inputs.version }},enable={{is_default_branch}},priority=800
+            type=raw,value=${{ inputs.additional_tag }},enable=${{ inputs.additional_tag != '' }},priority=900
       - name: Rename docker meta bake file
         run: |
           mv "${BAKE_FILE}" "${{ runner.temp }}/bake-meta.json"
