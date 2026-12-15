@@ -14,9 +14,9 @@ on:
         type: boolean
         default: false
     outputs:
-      image:
-        description: Caddy image reference for this configuration
-        value: ${{ jobs.get-versions.outputs.image }}
+      tag:
+        description: Caddy image tag for this configuration
+        value: ${{ jobs.get-versions.outputs.config-tag }}
 
 permissions: {}
 
@@ -30,10 +30,7 @@ jobs:
     outputs:
       version: ${{ steps.get-version.outputs.version }}
       config-tag: ${{ steps.get-version.outputs.config-tag }}
-      image: ${{ steps.get-version.outputs.image }}
       published: ${{ steps.get-version.outputs.published }}
-    permissions:
-      contents: read
     steps:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,7 +48,6 @@ jobs:
           {
             echo "version=${image##*:}"
             echo "config-tag=${config_image##*:}"
-            echo "image=$config_image"
           } >> "$GITHUB_OUTPUT"
           if docker buildx imagetools inspect "$config_image" >/dev/null; then
             echo 'published=true' >> "$GITHUB_OUTPUT"
@@ -60,7 +56,6 @@ jobs:
   build-caddy:
     if: ${{ needs.get-versions.outputs.published != 'true' || inputs.force }}
     permissions:
-      contents: read
       packages: write
       attestations: write
     uses: $/.github/workflows/build-image.yaml

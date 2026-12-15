@@ -20,7 +20,7 @@ services:
       retries: 60
     restart: unless-stopped
   caddy:
-    image: ${CADDY_IMAGE:-ghcr.io/bryanwweber/caddy:latest}
+    image: ghcr.io/bryanwweber/caddy:${CADDY_TAG:-latest}
     restart: unless-stopped
     labels:
       docker-volume-backup.stop-during-backup: true
