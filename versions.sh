@@ -18,4 +18,4 @@ export TAILSCALE_VERSION=v1.106.7
 # renovate: datasource=docker depName=postgres
 export POSTGRES_VERSION=18.7
 # renovate: datasource=forgejo-releases depName=forgejo/forgejo
-export FORGEJO_VERSION=15.0.14
+export FORGEJO_VERSION=17.0.4
