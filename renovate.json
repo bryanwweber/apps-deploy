@@ -57,6 +57,11 @@
       "dependencyDashboardApproval": true
     },
     {
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "PostgreSQL major upgrades"
+    },
+    {
       "matchPackageNames": ["ghcr.io/bryanwweber/kosyncserver"],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     },
