@@ -1,0 +1,73 @@
+services:
+  ts-ebook-manager:
+    image: ghcr.io/tailscale/tailscale:${TAILSCALE_VERSION}
+    hostname: ebook-manager
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY}?ephemeral=false
+      - TS_EXTRA_ARGS=--advertise-tags=tag:ebook-manager
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=false
+    volumes:
+      - tailscale-data-ebook-manager:/var/lib/tailscale
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+      - sys_module
+    healthcheck:
+      test: ["CMD-SHELL", "tailscale status"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+    restart: unless-stopped
+  ebook-manager:
+    image: ghcr.io/bryanwweber/ebook-manager:${EBOOK_MANAGER_VERSION}
+    restart: unless-stopped
+    network_mode: service:ts-ebook-manager
+    depends_on:
+      ts-ebook-manager:
+        condition: service_healthy
+    environment:
+      EBOOK_LIBRARY: /data/library
+      EBOOK_DATABASE: /data/library/library.db
+      EBOOK_COVERS: /data/library/covers
+      EBOOK_ACTIVATION: /run/ebook-manager/activation
+      EBOOK_INBOX: /data/inbox
+      EBOOK_POLL_SECONDS: ${EBOOK_POLL_SECONDS:-5}
+    volumes:
+      - ebook-library:/data/library
+      - ebook-activation:/run/ebook-manager/activation
+      - ebook-inbox:/data/inbox:ro
+  syncthing:
+    image: syncthing/syncthing:${SYNCTHING_VERSION}
+    restart: unless-stopped
+    network_mode: service:ts-ebook-manager
+    depends_on:
+      ts-ebook-manager:
+        condition: service_healthy
+    environment:
+      PUID: "10001"
+      PGID: "10001"
+      # Use Syncthing's loopback GUI default and manage it with the CLI.
+      STGUIADDRESS: ""
+    volumes:
+      - ebook-syncthing:/var/syncthing
+      - ebook-inbox:/data/inbox
+    # The image's one-minute interval exceeds the deployment wait timeout.
+    healthcheck:
+      interval: 10s
+
+volumes:
+  ebook-library:
+    name: ebook-library
+    external: true
+  ebook-activation:
+    name: ebook-activation
+    external: true
+  ebook-inbox:
+    name: ebook-inbox
+    external: true
+  ebook-syncthing:
+    name: ebook-syncthing
+  tailscale-data-ebook-manager:
+    name: tailscale-data-ebook-manager
