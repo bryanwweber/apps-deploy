@@ -76,7 +76,6 @@ The Caddy workflow validates the configuration and publishes an additional tag b
    && docker volume create karakeep_meilisearch \
    && docker volume create karakeep_data \
    && docker volume create ebook-library \
-   && docker volume create ebook-activation \
    && docker volume create ebook-inbox \
    && docker volume create kosyncserver_data \
    && docker volume create forgejo_postgres \

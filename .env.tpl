@@ -27,6 +27,11 @@ PUBLIC_CLIENT_IP=${PUBLIC_CLIENT_IP}
 # can parse the file
 CALIBRE_LIBRARY="${CALIBRE_LIBRARY:-/home/bweber/Calibre\ Library}"
 
+# Ebook Manager
+EBOOK_ACTIVATION_XML="op://App Deployment/Ebook Manager/activation.xml"
+EBOOK_DEVICE_XML="op://App Deployment/Ebook Manager/device.xml"
+EBOOK_DEVICESALT="op://App Deployment/Ebook Manager/devicesalt"
+
 # Forgejo
 FORGEJO_DB_USERNAME="op://App Deployment/Forgejo DB/username"
 FORGEJO_DB_NAME="op://App Deployment/Forgejo DB/db name"

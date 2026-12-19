@@ -3,32 +3,32 @@
 Point your OPDS reader at <https://ebook.apps.bryanwweber.com/opds>.
 Caddy forwards this hostname to `ebook-manager:8080`. Syncthing writes to
 `/data/inbox`, which Ebook Manager reads every five seconds. Only Ebook
-Manager mounts the library and activation volumes.
+Manager receives the activation secrets and mounts the library.
 
 ## Before deployment
 
 1. Make sure the deployment host can pull both images pinned in
-   [versions.sh](../versions.sh). Create the three external volumes using
+   [versions.sh](../versions.sh). Create `ebook-library` and `ebook-inbox` using
    the [host setup instructions](../README.md#setting-up-a-new-host).
 2. For **new, empty volumes only**, run this once against the deployment
    Docker context. Both services use UID and GID 10001 for inbox files.
 
    ```sh
-   docker run --rm -v ebook-library:/library -v ebook-activation:/activation \
-     -v ebook-inbox:/inbox alpine sh -ec '
-       for dir in /library /activation /inbox; do
+   docker run --rm -v ebook-library:/library -v ebook-inbox:/inbox alpine sh -ec '
+       for dir in /library /inbox; do
          test -z "$(ls -A "$dir")" || { echo "$dir is not empty" >&2; exit 1; }
        done
-       chown 10001:10001 /library /activation /inbox
-       chmod 700 /library /activation /inbox
+       chown 10001:10001 /library /inbox
+       chmod 700 /library /inbox
      '
    ```
 
-   For existing volumes, check permissions before starting. Keep the
-   [application's activation files](https://github.com/bryanwweber/ebook-manager#import-acsm-tickets)
-   private in `ebook-activation`. Ebook Manager needs to write there and in
-   `ebook-library`, which holds the books, SQLite catalog and covers.
-3. Add `tag:ebook-manager` to the tailnet with owners `autogroup:owner` and
+   For existing volumes, check permissions before starting.
+3. Give the deployment service account read access to the `Ebook Manager`
+   item in the `App Deployment` vault. The [deployment template](../.env.tpl)
+   references `activation.xml`, `device.xml` and `devicesalt`. Compose supplies
+   each file under `/data` in Ebook Manager. Redeploy after rotating the files.
+4. Add `tag:ebook-manager` to the tailnet with owners `autogroup:owner` and
    `tag:apps-deploy`. Allow `tag:caddy` to reach TCP 8080 and trusted sending
    devices to reach TCP 22000 on that tag. The catalog has no login, so only
    trusted readers should have access through Caddy.
