@@ -27,6 +27,8 @@ services:
     depends_on:
       ts-ebook-manager:
         condition: service_healthy
+      ts-caddy:
+        condition: service_healthy
     environment:
       EBOOK_LIBRARY: /data/library
       EBOOK_DATABASE: /data/library/library.db
