@@ -35,6 +35,7 @@ services:
       EBOOK_ACTIVATION: /data
       EBOOK_INBOX: /data/inbox
       EBOOK_POLL_SECONDS: ${EBOOK_POLL_SECONDS:-5}
+      EBOOK_TRUSTED_PROXIES: caddy
     secrets:
       - source: ebook_activation_xml
         target: /data/activation.xml
