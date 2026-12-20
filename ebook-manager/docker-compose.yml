@@ -32,22 +32,22 @@ services:
       EBOOK_DATABASE: /data/library/library.db
       EBOOK_COVERS: /data/library/covers
       # The app needs a writable parent directory to replace activation.xml.
-      EBOOK_ACTIVATION: /data
+      EBOOK_ACTIVATION: /data/activation
       EBOOK_INBOX: /data/inbox
       EBOOK_POLL_SECONDS: ${EBOOK_POLL_SECONDS:-5}
     secrets:
       - source: ebook_activation_xml
-        target: /data/activation.xml
+        target: /data/activation/activation.xml
         uid: "10001"
         gid: "10001"
         mode: 0400
       - source: ebook_device_xml
-        target: /data/device.xml
+        target: /data/activation/device.xml
         uid: "10001"
         gid: "10001"
         mode: 0400
       - source: ebook_devicesalt
-        target: /data/devicesalt
+        target: /data/activation/devicesalt
         uid: "10001"
         gid: "10001"
         mode: 0400

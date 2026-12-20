@@ -27,7 +27,8 @@ Manager receives the activation secrets and mounts the library.
 3. Give the deployment service account read access to the `Ebook Manager`
    item in the `App Deployment` vault. The [deployment template](../.env.tpl)
    references `activation.xml`, `device.xml` and `devicesalt`. Compose supplies
-   each file under `/data` in Ebook Manager. Redeploy after rotating the files.
+   each file under `/data/activation`. The image must let UID 10001 write to
+   this directory to replace `activation.xml`. Redeploy after rotating the files.
 4. Add `tag:ebook-manager` to the tailnet with owners `autogroup:owner` and
    `tag:apps-deploy`. Allow `tag:caddy` to reach TCP 8080 and trusted sending
    devices to reach TCP 22000 on that tag. The catalog has no login, so only
