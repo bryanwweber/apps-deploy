@@ -27,6 +27,7 @@ services:
     depends_on:
       ts-ebook-manager:
         condition: service_healthy
+      # Ebook Manager resolves EBOOK_TRUSTED_PROXIES at startup and exits if caddy is unknown.
       ts-caddy:
         condition: service_healthy
     environment:
