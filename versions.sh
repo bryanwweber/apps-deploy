@@ -9,7 +9,7 @@ export ATUIN_VERSION=18.28.0
 # renovate: datasource=github-releases depName=offen/docker-volume-backup
 export DOCKER_VOLUME_BACKUP_VERSION=v2.51.0
 # renovate: datasource=docker depName=ghcr.io/bryanwweber/ebook-manager
-export EBOOK_MANAGER_VERSION=v1.1.0
+export EBOOK_MANAGER_VERSION=v1.2.0
 export KARAKEEP_VERSION=0.31.0
 # renovate: datasource=docker depName=ghcr.io/bryanwweber/kosyncserver
 export KOSYNCSERVER_VERSION=1.2.1
