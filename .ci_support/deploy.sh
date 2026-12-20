@@ -15,9 +15,6 @@ if [[ $RSYNC_NET_SSH_KEY != *$'\n' ]]; then
     RSYNC_NET_SSH_KEY+=$'\n'
 fi
 
-source ./versions.sh
-docker compose pull --quiet
-
 # Give the scheduler its shutdown grace period before stopping the apps.
 docker compose stop backup
 docker compose down
