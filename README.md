@@ -75,6 +75,8 @@ The Caddy workflow validates the configuration and publishes an additional tag b
    docker volume create atuin_postgres \
    && docker volume create karakeep_meilisearch \
    && docker volume create karakeep_data \
+   && docker volume create ebook-library \
+   && docker volume create ebook-inbox \
    && docker volume create kosyncserver_data \
    && docker volume create forgejo_postgres \
    && docker volume create forgejo_data \
@@ -82,6 +84,7 @@ The Caddy workflow validates the configuration and publishes an additional tag b
    && docker volume create readeck_db
    ```
 
+1. [Prepare the Ebook Manager volumes and tailnet access](ebook-manager/README.md#before-deployment). After deployment, follow the same guide to pair Syncthing devices.
 1. Add the known host string for the remote host to a secret in the GitHub `deploy` environment in this repo. Add the Tailscale name of the host and the `apps-deploy` user to the GitHub variables for the environment. Add the public IP address of the host to a secret in the environment.
 1. Configure the [rsync.net backup settings](backup/README.md) and run **Deploy apps via Tailscale SSH** in GitHub Actions.
 

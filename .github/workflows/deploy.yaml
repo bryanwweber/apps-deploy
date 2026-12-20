@@ -7,6 +7,7 @@ on:
     paths:
       - "versions.sh"
       - "docker-compose.yml"
+      - "ebook-manager/docker-compose.yml"
       - ".ci_support/deploy.sh"
       - ".github/workflows/deploy.yaml"
       - ".github/workflows/build-backup.yaml"

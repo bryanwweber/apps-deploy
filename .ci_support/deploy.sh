@@ -2,6 +2,9 @@
 set -euo pipefail
 
 : "${CALIBRE_LIBRARY:?Set the Calibre library path}"
+: "${EBOOK_ACTIVATION_XML:?Set activation.xml in 1Password}"
+: "${EBOOK_DEVICE_XML:?Set device.xml in 1Password}"
+: "${EBOOK_DEVICESALT:?Set devicesalt in 1Password}"
 : "${RSYNC_NET_HOST:?Set the rsync.net hostname in 1Password}"
 : "${RSYNC_NET_PATH:?Set the backup destination path in 1Password}"
 : "${RSYNC_NET_USER:?Set the rsync.net username in 1Password}"
