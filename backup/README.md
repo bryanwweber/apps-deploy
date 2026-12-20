@@ -1,6 +1,8 @@
 # Docker volume backups to rsync.net
 
-The root [Docker Compose configuration](../docker-compose.yml) includes the backup service. Every day at 03:00 UTC, [docker-volume-backup](https://offen.github.io/docker-volume-backup/) archives the ten application data and database volumes under `/backup/<volume-name>`. The labeled services stop while the archive is created and restart before rsync uploads it over SSH. Calibre's bind-mounted library and Tailscale's machine identity volumes are outside this backup.
+The root [Docker Compose configuration](../docker-compose.yml) includes the backup service. Every day at 03:00 UTC, [docker-volume-backup](https://offen.github.io/docker-volume-backup/) archives the application data and database volumes under `/backup/<volume-name>`. The labeled services stop while the archive is created and restart before rsync uploads it over SSH. Calibre's bind-mounted library and Tailscale's machine identity volumes are outside this backup.
+
+Ebook Manager stops during the backup so its books, covers and SQLite catalog are archived together under `/backup/ebook-library`. The inbox, activation secrets and Syncthing state are excluded.
 
 ## Configure 1Password
 

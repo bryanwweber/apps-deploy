@@ -23,6 +23,8 @@ services:
   ebook-manager:
     image: ghcr.io/bryanwweber/ebook-manager:${EBOOK_MANAGER_VERSION}
     restart: unless-stopped
+    labels:
+      docker-volume-backup.stop-during-backup: true
     network_mode: service:ts-ebook-manager
     depends_on:
       ts-ebook-manager:
