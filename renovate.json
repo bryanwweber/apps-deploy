@@ -45,7 +45,7 @@
       "extractVersion": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
     },
     {
-      "matchPackageNames": ["offen/docker-volume-backup", "tailscale/tailscale"],
+      "matchPackageNames": ["offen/docker-volume-backup", "ghcr.io/tailscale/tailscale"],
       "allowedVersions": "/^v\\d+\\.\\d+\\.\\d+$/"
     },
     {
