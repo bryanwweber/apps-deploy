@@ -84,7 +84,7 @@ jobs:
       - name: Install op
         uses: 1Password/install-cli-action@1a3160d5e9de1ae0803eaa08a88746f5ae3daa50 # v4.1.0
       - name: Deploy the Compose project
-        run: op run --env-file .env.tpl -- bash .ci_support/deploy.sh
+        run: op run --no-masking --env-file .env.tpl -- bash .ci_support/deploy.sh
         env:
           CADDY_TAG: ${{ needs.build-caddy.outputs.tag }}
           HETZNER_USER: ${{ vars.HETZNER_USER }}
