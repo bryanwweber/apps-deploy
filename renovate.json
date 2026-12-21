@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "enabledManagers": ["custom.regex"],
+  "enabledManagers": ["custom.regex", "github-actions"],
   "dependencyDashboard": {
     "enabled": true
   },
@@ -25,6 +25,11 @@
     }
   ],
   "packageRules": [
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "separateMajorMinor": false
+    },
     {
       "matchFileNames": ["versions.sh", "docker-bake.hcl"],
       "groupName": "Application version pins"
@@ -53,6 +58,7 @@
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)$"
     },
     {
+      "matchManagers": ["custom.regex"],
       "matchUpdateTypes": ["major"],
       "groupName": "Application major upgrades",
       "dependencyDashboardApproval": true
@@ -61,6 +67,13 @@
       "matchPackageNames": ["postgres"],
       "matchUpdateTypes": ["major"],
       "groupName": "PostgreSQL major upgrades"
+    },
+    {
+      "matchPackageNames": [
+        "ghcr.io/bryanwweber/ebook-manager",
+        "ghcr.io/bryanwweber/kosyncserver"
+      ],
+      "minimumReleaseAge": "0 days"
     },
     {
       "matchPackageNames": ["ghcr.io/bryanwweber/kosyncserver"],
