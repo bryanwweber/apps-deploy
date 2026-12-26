@@ -5,7 +5,7 @@ while IFS='|' read -r key value; do
 done < <(/usr/bin/docker buildx bake --progress quiet --file docker-bake.hcl --print \
     | jq -r '.target[] | .args | to_entries[] | "\(.key)|\(.value)"')
 # renovate: datasource=github-releases depName=atuinsh/atuin
-export ATUIN_VERSION=18.28.0
+export ATUIN_VERSION=18.29.0
 # renovate: datasource=github-releases depName=offen/docker-volume-backup
 export DOCKER_VOLUME_BACKUP_VERSION=v2.51.0
 # renovate: datasource=docker depName=ghcr.io/bryanwweber/ebook-manager
