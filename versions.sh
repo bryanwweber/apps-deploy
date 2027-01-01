@@ -7,7 +7,7 @@ done < <(/usr/bin/docker buildx bake --progress quiet --file docker-bake.hcl --p
 # renovate: datasource=github-releases depName=atuinsh/atuin
 export ATUIN_VERSION=18.29.0
 # renovate: datasource=github-releases depName=offen/docker-volume-backup
-export DOCKER_VOLUME_BACKUP_VERSION=v2.51.0
+export DOCKER_VOLUME_BACKUP_VERSION=v2.52.0
 # renovate: datasource=docker depName=ghcr.io/bryanwweber/ebook-manager
 export EBOOK_MANAGER_VERSION=latest
 export KARAKEEP_VERSION=0.31.0
@@ -22,4 +22,4 @@ export TAILSCALE_VERSION=v1.106.6
 # renovate: datasource=docker depName=postgres
 export POSTGRES_VERSION=18.7
 # renovate: datasource=forgejo-releases depName=forgejo/forgejo
-export FORGEJO_VERSION=17.0.4
+export FORGEJO_VERSION=17.0.5
