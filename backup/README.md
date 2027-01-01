@@ -1,8 +1,22 @@
 # Docker volume backups to rsync.net
 
-The root [Docker Compose configuration](../docker-compose.yml) includes the backup service. Every day at 03:00 UTC, [docker-volume-backup](https://offen.github.io/docker-volume-backup/) archives the application data and database volumes under `/backup/<volume-name>`. The labeled services stop while the archive is created and restart before rsync uploads it over SSH. Calibre's bind-mounted library and Tailscale's machine identity volumes are outside this backup.
+The root [Docker Compose configuration](../docker-compose.yml) includes the backup service. Every day at 03:00 UTC, [docker-volume-backup](https://offen.github.io/docker-volume-backup/) archives the application data and database volumes under `/backup/<volume-name>`. The labeled services stop while the archive is created and restart before Offen uploads it over SSH. Calibre's bind-mounted library and Tailscale's machine identity volumes are outside this backup.
 
 Ebook Manager stops during the backup so its books, covers and SQLite catalog are archived together under `/backup/ebook-library`. The inbox, activation secrets and Syncthing state are excluded.
+
+## Rolling retention
+
+The [backup service](docker-compose.yml) uses [three Offen schedules](https://offen.github.io/docker-volume-backup/how-tos/define-different-retention-schedules.html). Each UTC date runs exactly one schedule at 03:00 with up to 90 seconds of jitter. A weekly or monthly archive replaces that day's daily archive.
+
+| Schedule | Day of month | Filename prefix | Retention |
+| --- | --- | --- | --- |
+| Monthly | 1 | `apps-deploy-monthly-` | 93 days |
+| Weekly | 8, 15, 22, 29 when present | `apps-deploy-weekly-` | 21 days |
+| Daily | All other days | `apps-deploy-daily-` | 3 days |
+
+Offen prunes by age within each prefix when that schedule runs. The target is roughly three archives per tier. Counts vary with month length, missed runs and the time until the next pruning pass. To restore a particular date, check all three prefixes.
+
+After deployment, check the backup logs for three scheduled jobs and verify that the next upload has the expected prefix. Older archives named `apps-deploy-YYYY-MM-DDTHH-MM-SSZ.tar.gz` stay untouched. Keep them until the new schedules cover the desired history and you have tested a restore. Review those legacy files separately before removing any to reclaim space.
 
 ## Configure 1Password
 
