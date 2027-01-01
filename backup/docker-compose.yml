@@ -45,19 +45,19 @@ services:
 configs:
   backup_daily:
     content: |
-      BACKUP_CRON_EXPRESSION="0 3 2-7,9-14,16-21,23-28,30-31 * *"
+      BACKUP_CRON_EXPRESSION="0 7 2-7,9-14,16-21,23-28,30-31 * *"
       BACKUP_FILENAME="apps-deploy-daily-%Y-%m-%dT%H-%M-%SZ.tar.gz"
       BACKUP_PRUNING_PREFIX="apps-deploy-daily-"
       BACKUP_RETENTION_DAYS="3"
   backup_weekly:
     content: |
-      BACKUP_CRON_EXPRESSION="0 3 8,15,22,29 * *"
+      BACKUP_CRON_EXPRESSION="0 7 8,15,22,29 * *"
       BACKUP_FILENAME="apps-deploy-weekly-%Y-%m-%dT%H-%M-%SZ.tar.gz"
       BACKUP_PRUNING_PREFIX="apps-deploy-weekly-"
       BACKUP_RETENTION_DAYS="21"
   backup_monthly:
     content: |
-      BACKUP_CRON_EXPRESSION="0 3 1 * *"
+      BACKUP_CRON_EXPRESSION="0 7 1 * *"
       BACKUP_FILENAME="apps-deploy-monthly-%Y-%m-%dT%H-%M-%SZ.tar.gz"
       BACKUP_PRUNING_PREFIX="apps-deploy-monthly-"
       BACKUP_RETENTION_DAYS="93"
