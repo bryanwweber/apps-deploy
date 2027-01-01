@@ -4,11 +4,9 @@ services:
     restart: unless-stopped
     stop_grace_period: 2m
     environment:
-      BACKUP_CRON_EXPRESSION: ${BACKUP_CRON_EXPRESSION:-0 3 * * *}
       BACKUP_JITTER: "90s"
       # Use all available threads for compression
       GZIP_PARALLELISM: 0
-      BACKUP_FILENAME: apps-deploy-%Y-%m-%dT%H-%M-%SZ.tar.gz
       SSH_HOST_NAME: ${RSYNC_NET_HOST:-}
       SSH_KNOWN_HOSTS_FILE: "/run/secrets/rsync_net_known_hosts"
       SSH_REMOTE_PATH: ${RSYNC_NET_PATH:-}
@@ -16,6 +14,13 @@ services:
       SSH_IDENTITY_FILE: "/run/secrets/rsync_net_key"
       BACKUP_STOP_DURING_BACKUP_LABEL: true
       TZ: UTC
+    configs:
+      - source: backup_daily
+        target: /etc/dockervolumebackup/conf.d/daily.env
+      - source: backup_weekly
+        target: /etc/dockervolumebackup/conf.d/weekly.env
+      - source: backup_monthly
+        target: /etc/dockervolumebackup/conf.d/monthly.env
     secrets:
       - source: rsync_net_key
         mode: 0400
@@ -34,6 +39,28 @@ services:
       - kosyncserver-data:/backup/kosyncserver_data:ro
       - readeck-data:/backup/readeck_data:ro
       - readeck-db:/backup/readeck_db:ro
+
+# Inline configs travel with the deployment to the remote Docker host.
+# Partition the days of the month so only one schedule stops the apps each day.
+configs:
+  backup_daily:
+    content: |
+      BACKUP_CRON_EXPRESSION="0 7 2-7,9-14,16-21,23-28,30-31 * *"
+      BACKUP_FILENAME="apps-deploy-daily-%Y-%m-%dT%H-%M-%SZ.tar.gz"
+      BACKUP_PRUNING_PREFIX="apps-deploy-daily-"
+      BACKUP_RETENTION_DAYS="3"
+  backup_weekly:
+    content: |
+      BACKUP_CRON_EXPRESSION="0 7 8,15,22,29 * *"
+      BACKUP_FILENAME="apps-deploy-weekly-%Y-%m-%dT%H-%M-%SZ.tar.gz"
+      BACKUP_PRUNING_PREFIX="apps-deploy-weekly-"
+      BACKUP_RETENTION_DAYS="21"
+  backup_monthly:
+    content: |
+      BACKUP_CRON_EXPRESSION="0 7 1 * *"
+      BACKUP_FILENAME="apps-deploy-monthly-%Y-%m-%dT%H-%M-%SZ.tar.gz"
+      BACKUP_PRUNING_PREFIX="apps-deploy-monthly-"
+      BACKUP_RETENTION_DAYS="93"
 
 secrets:
   rsync_net_key:
